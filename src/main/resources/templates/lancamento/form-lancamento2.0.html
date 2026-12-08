@@ -1,135 +1,708 @@
 <!DOCTYPE html>
-<html>
- <head th:replace="~{fragmento :: head('Lançamento') }">   
-<meta charset="UTF-8">
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragmento :: head('Lançamento') }">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Lançamentos 2.0</title>
 </head>
-<body>
- <!-- Nav Bar -->
-    <nav th:replace="~{navfragment:: nav }"></nav>
-	<div class="container-fluid">
-		<div class="card mt-1">
-			<div class="card-header">Cadastro de Lançamentos</div>
-			<div class="card-body">
-				<h5 class="card-title" >Lançamentos 2.0</h5>
-				
-				<div th:text="${menssagem}">yr</div>
-				<p class="card-text">
-				<div class="container">
-					<form method="post" action="/lancamento/salvar" class="col s12">
-						<div class="row">
-							<label th:if="${lancamentos.cdLancamento}==!null" class="form-label" for="codigo">ID</label>
-							<input th:if="${lancamentos.cdLancamento}==!null" type="text" class="form-control" name="cdLancamento" id="codigo" th:value="${lancamentos.cdLancamento}" aria-describedby="cdLancamento" />
-							<div th:if="${lancamentos.cdLancamento}==!null" id="cdLancamento" class="form-text">Código do Lançamento</div>
-						</div>
-						<div class="col">
-							<label  class="form-label" for="descricao">Descrição</label>
-							<input type="text" class="form-control" name="dsLancamento" id="descricao" th:value="${lancamentos.dsLancamento}" aria-describedby="dsLancamento" required="required" />
-							<div id="desCricao" class="form-text">Descrição do Lançamento Ex: Pagamento Cartão de Crédito</div>
-						</div>
-						<div class="col">
-							<label  class="form-label" for="formadepagamento">Forma de Pagamento</label>							
-							<select class="form-select" name="dsFormaDePagamento">
-								<option th:each="formadepagamento: ${formapagto}" th:text="${formadepagamento.descricao}">1</option>
-							</select>
-							<div id="formadepagamento" class="form-text">Ex: Espécie, Parcelado</div>
-						</div>
-						<div class="col">
-							<label  class="form-label" for="cartao">Cartão</label>
-							<select class="form-select" name="dsCartao">
-								<option th:each="cartoes: ${cartao}" th:text="${cartoes.dsCartao}"></option>
-							</select>
-							<div id="cartao" class="form-text">Selecione um Cartão</div>
-						</div>
-						<div class="col">
-							<label  class="form-label" for="tipolancamento">Tipo de Lançamento</label>							
-							<select class="form-select" name="dsTipoLancamento">
-								<option th:each="tipolancamento : ${tpLancamentos}" th:text="${tipolancamento.dsTipoLancamento}">1</option>
-							</select>							
-							<div id="formadepagamento" class="form-text">Ex: Crétido, Débito, Carteira</div>
-						</div>
-						<div class="col">
-							<label  class="form-label" for="dtCompetencia">Compentência</label>	
-							<input  type="datetime-local" class="form-control" name="dtCompetencia" id="dtCompetencia" th:value="${lancamentos.dtCompetencia}" aria-describedby="dtCompetencia" required="required" />
-						</div>
-						<div class="col">
-						<label>Quantidade de Parcelas</label>
-						<select class="form-select" id="nrParcela" name="nrParcelas">
-								<option>1</option>
-								<option>2</option>
-								<option>3</option>
-								<option>4</option>
-								<option>5</option>
-								<option>6</option>
-								<option>7</option>
-								<option>8</option>
-								<option>9</option>
-								<option>10</option>
-								<option>11</option>
-								<option>12</option>											
-						</select>
-						<div id="parcelas" class="form-text">Informe a quantidade de parcelas</div>
-						</div>
-						<div class="col">
-						<label class="form-label" for="snpago">Pago?</label>						
-							<select class="form-select" id="snpago" name="snPago">
-								<option>Não</option>
-								<option>SIM</option>
-							</select>
-						<div class="form-text" id="pago">Informe se o lançamento já foi pago.</div>	
-						</div>
-						<div class="col">
-						<label class="form-label" for="vlpago" >Valor a Pagar R$</label>
-						<input class="form-control" type="numeric" onfocus="this.value=''" id="vlpago" name="vlPago" th:value="${lancamentos.vlPago}" required="required"  onkeypress="$(this).mask('9999.990,00')">
-						<div class="form-text" id="valorPago">Informe o valor pago.</div>
-						</div>
-						<div class="col">
-							<div class="form-floating mt-2">
-							  <textarea class="form-control" placeholder="Leave a comment here" id="floatingTextarea" name="observacao" th:value="${lancamentos.observacao}"></textarea>
-							  <label for="floatingTextarea">Observação</label>
-							</div>
-							<div class="form-text">Adicine informações adicionais para o lançamento</div>	
-						</div>
-						<a  th:if="${chave}=='N'" href="/" class="btn btn-success mt-2">Home
-				    	<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-house-door" viewBox="0 0 16 16">
-				 				 <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4H2.5z"/>
-						</svg>					    </a>
-					    	<a  th:if="${chave}=='S'" href="/dashboard"  th:href="@{/dashboard}" class="btn btn-success mt-2">Home
-				    	<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-house-door" viewBox="0 0 16 16">
-				 				 <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4H2.5z"/>
-						</svg>					    </a>
-						<button th:if="${status}=='A'" type="submit" class="btn btn-primary mt-2">Cadastrar</button>
-						<button th:if="${status}=='F'" type="submit" class="btn btn-primary mt-2 disabled">Cadastrar</button>
-					</form>
+
+<body class="sysfatura-body">
+	<style type="text/css">
+		body.sysfatura-body,
+		body.sysfatura-body * {
+			box-sizing: border-box;
+		}
+
+		body.sysfatura-body {
+			min-height: 100dvh;
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			background-color: var(--sys-bg-pagina, #f1f5f9);
+			background-image:
+				radial-gradient(circle at top right, rgba(13, 148, 136, 0.14), transparent 46%),
+				radial-gradient(circle at bottom left, rgba(6, 78, 59, 0.10), transparent 46%);
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			color: var(--sys-texto-principal, #0f172a);
+		}
+
+		.nav-wrapper {
+			width: 100%;
+			position: relative;
+			z-index: 20;
+		}
+
+		.sys-main {
+			flex: 1;
+			width: 100%;
+			display: flex;
+			align-items: flex-start;
+			justify-content: center;
+			padding: 1.25rem 0.9rem 2.5rem;
+		}
+
+		@media (min-width: 576px) {
+			.sys-main {
+				padding: 2.25rem 1.5rem 3rem;
+			}
+		}
+
+		.sys-card {
+			width: 100%;
+			max-width: 960px;
+			background: #ffffff;
+			border-radius: 1.35rem;
+			padding: 1.45rem 1.1rem;
+			box-shadow: 0 20px 45px rgba(6, 78, 59, 0.11);
+			border: 1px solid rgba(13, 148, 136, 0.18);
+		}
+
+		@media (min-width: 576px) {
+			.sys-card {
+				padding: 2.25rem 2.2rem;
+			}
+		}
+
+		/* Cabeçalho Hero */
+		.card-hero {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			padding-bottom: 1.3rem;
+			margin-bottom: 1.35rem;
+			border-bottom: 1px solid #e2e8f0;
+		}
+
+		@media (min-width: 640px) {
+			.card-hero {
+				flex-direction: row;
+				justify-content: space-between;
+				text-align: left;
+			}
+		}
+
+		.hero-left {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		@media (min-width: 640px) {
+			.hero-left {
+				flex-direction: row;
+				gap: 1rem;
+			}
+		}
+
+		.hero-icon-badge {
+			width: 58px;
+			height: 58px;
+			min-width: 58px;
+			border-radius: 1rem;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			color: #ffffff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28);
+		}
+
+		.hero-icon-badge .material-symbols-outlined {
+			font-size: 30px;
+		}
+
+		.card-kicker {
+			display: inline-block;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: #0d9488;
+			margin-bottom: 0.15rem;
+		}
+
+		.card-title-sys {
+			font-size: 1.45rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0;
+			line-height: 1.2;
+		}
+
+		.card-subtitle-sys {
+			font-size: 0.85rem;
+			color: #475569;
+			margin: 0.2rem 0 0 0;
+		}
+
+		.hero-badges {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: 0.45rem;
+			margin-top: 0.85rem;
+		}
+
+		@media (min-width: 640px) {
+			.hero-badges {
+				margin-top: 0;
+				justify-content: flex-end;
+			}
+		}
+
+		.soft-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			font-size: 0.76rem;
+			font-weight: 700;
+			padding: 0.38rem 0.85rem;
+			border-radius: 999px;
+		}
+
+		.pill-teal {
+			background-color: #ecfdf5;
+			color: #064e3b;
+			border: 1px solid #a7f3d0;
+		}
+
+		.pill-amber {
+			background-color: #fffbeb;
+			color: #92400e;
+			border: 1px solid #fde68a;
+		}
+
+		/* Alerta Thymeleaf (${menssagem}) */
+		.alert-sys-info:not(:empty) {
+			display: flex;
+			align-items: center;
+			gap: 0.6rem;
+			background-color: #ecfdf5;
+			border: 1px solid #a7f3d0;
+			color: #064e3b;
+			border-radius: 0.9rem;
+			padding: 0.85rem 1rem;
+			font-size: 0.88rem;
+			font-weight: 600;
+			margin-bottom: 1.2rem;
+		}
+
+		/* Superfícies de Secção */
+		.form-section-box {
+			width: 100%;
+			background-color: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 1rem;
+			padding: 1.3rem 1.1rem;
+			margin-bottom: 1.2rem;
+			box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+		}
+
+		@media (min-width: 576px) {
+			.form-section-box {
+				padding: 1.5rem 1.65rem;
+			}
+		}
+
+		.section-header-label {
+			display: flex;
+			align-items: center;
+			gap: 0.45rem;
+			font-size: 0.74rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			color: #0d9488;
+			padding-bottom: 0.75rem;
+			margin-bottom: 1.15rem;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		/* Grid Responsivo Mobile-First */
+		.fields-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 1.15rem;
+			width: 100%;
+		}
+
+		@media (min-width: 768px) {
+			.fields-grid {
+				grid-template-columns: repeat(12, minmax(0, 1fr));
+				gap: 1.25rem;
+			}
+
+			.span-3 { grid-column: span 3; }
+			.span-4 { grid-column: span 4; }
+			.span-6 { grid-column: span 6; }
+			.span-9 { grid-column: span 9; }
+			.span-12 { grid-column: span 12; }
+		}
+
+		.field-cell {
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			min-width: 0;
+		}
+
+		.form-label-sys {
+			display: block;
+			width: 100%;
+			font-size: 0.85rem;
+			font-weight: 600;
+			color: #0f172a;
+			margin-bottom: 0.4rem;
+		}
+
+		.input-icon-wrap {
+			position: relative;
+			display: block;
+			width: 100%;
+		}
+
+		.field-icon {
+			position: absolute;
+			left: 0.95rem;
+			top: 50%;
+			transform: translateY(-50%);
+			color: #475569;
+			font-size: 1.22rem;
+			pointer-events: none;
+			z-index: 4;
+			transition: color 0.2s ease;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys,
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys {
+			display: block !important;
+			width: 100% !important;
+			min-width: 100% !important;
+			max-width: 100% !important;
+			height: 50px !important;
+			min-height: 50px !important;
+			margin: 0 !important;
+			padding: 0.65rem 1rem 0.65rem 2.8rem !important;
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+			font-size: 0.98rem !important;
+			line-height: 1.4 !important;
+			border-radius: 0.85rem !important;
+			border: 1.5px solid #cbd5e1 !important;
+			background-color: #f8fafc !important;
+			color: #0f172a !important;
+			box-shadow: none !important;
+			outline: none !important;
+			box-sizing: border-box !important;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+		}
+
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys {
+			padding-right: 2.35rem !important;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys:focus,
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys:focus {
+			border-color: #0d9488 !important;
+			background-color: #ffffff !important;
+			box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14) !important;
+		}
+
+		.input-icon-wrap:focus-within .field-icon {
+			color: #0d9488;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-valor {
+			font-weight: 700 !important;
+			font-size: 1.05rem !important;
+			font-variant-numeric: tabular-nums;
+			color: #064e3b !important;
+			background-color: #f0fdf4 !important;
+			border-color: #bbf7d0 !important;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-valor:focus {
+			background-color: #ffffff !important;
+			border-color: #0d9488 !important;
+		}
+
+		.form-textarea-sys {
+			display: block;
+			width: 100%;
+			min-height: 96px;
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+			font-size: 0.96rem;
+			padding: 0.75rem 0.95rem;
+			border-radius: 0.85rem;
+			border: 1.5px solid #cbd5e1;
+			background-color: #f8fafc;
+			color: #0f172a;
+			resize: vertical;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+		}
+
+		.form-textarea-sys:focus {
+			outline: none;
+			border-color: #0d9488;
+			background-color: #ffffff;
+			box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14);
+		}
+
+		.helper-text {
+			display: block;
+			width: 100%;
+			font-size: 0.76rem;
+			color: #475569;
+			margin-top: 0.35rem;
+			line-height: 1.35;
+		}
+
+		/* Barra de Ações Inferior Mobile-First */
+		.actions-footer {
+			border-top: 1px dashed #cbd5e1;
+			margin-top: 1.4rem;
+			padding-top: 1.2rem;
+		}
+
+		.actions-label {
+			display: block;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+			color: #475569;
+			margin-bottom: 0.75rem;
+		}
+
+		.actions-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 0.75rem;
+		}
+
+		@media (min-width: 576px) {
+			.actions-grid {
+				grid-template-columns: 1fr 1fr;
+			}
+		}
+
+		.btn-sys {
+			width: 100%;
+			min-height: 50px;
+			border-radius: 0.9rem;
+			font-size: 0.95rem;
+			font-weight: 600;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.5rem;
+			padding: 0.7rem 1.25rem;
+			text-decoration: none;
+			cursor: pointer;
+			transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+		}
+
+		.btn-sys:active:not(.disabled) {
+			transform: scale(0.98);
+		}
+
+		.btn-sys-home {
+			background-color: #ecfdf5;
+			border: 1.5px solid #a7f3d0;
+			color: #065f46;
+		}
+
+		.btn-sys-home:hover {
+			background-color: #d1fae5;
+			border-color: #6ee7b7;
+			color: #043927;
+		}
+
+		.btn-sys-primary {
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border: 1.5px solid #0d9488;
+			color: #ffffff;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28);
+		}
+
+		.btn-sys-primary:hover:not(.disabled) {
+			background: linear-gradient(135deg, #043927 0%, #0f766e 100%);
+			color: #ffffff;
+			box-shadow: 0 10px 24px rgba(13, 148, 136, 0.36);
+		}
+
+		.btn-sys-primary.disabled,
+		.btn-sys-primary:disabled {
+			background: #cbd5e1;
+			border-color: #cbd5e1;
+			color: #64748b;
+			box-shadow: none;
+			cursor: not-allowed;
+			pointer-events: none;
+			opacity: 0.8;
+		}
+	</style>
+
+	<!-- Nav Bar -->
+	<header class="nav-wrapper">
+		<nav th:replace="~{navfragment:: nav }"></nav>
+	</header>
+
+	<main class="sys-main">
+		<section class="sys-card" aria-labelledby="titulo-lancamento">
+
+			<!-- Cabeçalho -->
+			<div class="card-hero">
+				<div class="hero-left">
+					<div class="hero-icon-badge" aria-hidden="true">
+						<span class="material-symbols-outlined">payments</span>
+					</div>
+					<div>
+						<span class="card-kicker">Cadastro de Lançamentos</span>
+						<h1 id="titulo-lancamento" class="card-title-sys">Lançamentos 2.0</h1>
+						<p class="card-subtitle-sys">Registe ou edite lançamentos, forma de pagamento, parcelas e situação</p>
+					</div>
+				</div>
+
+				<div class="hero-badges">
+					<span th:if="${status}=='A'" class="soft-pill pill-teal">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px;">lock_open</span>
+						Competência Aberta
+					</span>
+					<span th:if="${status}=='F'" class="soft-pill pill-amber">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px;">lock</span>
+						Competência Fechada
+					</span>
 				</div>
 			</div>
-		</div>
-	</div>
+
+			<!-- Mensagem de Retorno (${menssagem}) -->
+			<div class="alert-sys-info" role="status" th:if="${menssagem}" th:text="${menssagem}">yr</div>
+
+			<!-- Formulário de Lançamento -->
+			<form method="post" action="/lancamento/salvar">
+
+				<!-- Bloco 1: Identificação e Competência -->
+				<div class="form-section-box">
+					<div class="section-header-label">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">receipt_long</span>
+						<span>Identificação e Competência</span>
+					</div>
+
+					<div class="fields-grid">
+						<!-- ID (exibido apenas quando cdLancamento != null) -->
+						<div class="field-cell span-3" th:if="${lancamentos.cdLancamento}==!null">
+							<label th:if="${lancamentos.cdLancamento}==!null" class="form-label-sys" for="codigo">ID</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">tag</span>
+								<input th:if="${lancamentos.cdLancamento}==!null"
+									   type="text"
+									   class="form-control-sys"
+									   name="cdLancamento"
+									   id="codigo"
+									   th:value="${lancamentos.cdLancamento}"
+									   aria-describedby="cdLancamento" />
+							</div>
+							<div th:if="${lancamentos.cdLancamento}==!null" id="cdLancamento" class="helper-text">Código do Lançamento</div>
+						</div>
+
+						<!-- Descrição -->
+						<div th:class="${lancamentos.cdLancamento}==!null ? 'field-cell span-9' : 'field-cell span-12'">
+							<label class="form-label-sys" for="descricao">Descrição *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">edit_note</span>
+								<input type="text"
+									   class="form-control-sys"
+									   name="dsLancamento"
+									   id="descricao"
+									   th:value="${lancamentos.dsLancamento}"
+									   aria-describedby="dsLancamento"
+									   placeholder="Ex: Pagamento Cartão de Crédito"
+									   required="required" />
+							</div>
+							<div id="desCricao" class="helper-text">Descrição do Lançamento Ex: Pagamento Cartão de Crédito</div>
+						</div>
+
+						<!-- Competência -->
+						<div class="field-cell span-6">
+							<label class="form-label-sys" for="dtCompetencia">Competência *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">event</span>
+								<input type="datetime-local"
+									   class="form-control-sys"
+									   name="dtCompetencia"
+									   id="dtCompetencia"
+									   th:value="${lancamentos.dtCompetencia}"
+									   aria-describedby="dtCompetencia"
+									   required="required" />
+							</div>
+						</div>
+
+						<!-- Tipo de Lançamento -->
+						<div class="field-cell span-6">
+							<label class="form-label-sys" for="dsTipoLancamento">Tipo de Lançamento</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">swap_vert</span>
+								<select class="form-select form-select-sys" id="dsTipoLancamento" name="dsTipoLancamento">
+									<option th:each="tipolancamento : ${tpLancamentos}" th:text="${tipolancamento.dsTipoLancamento}">1</option>
+								</select>
+							</div>
+							<div class="helper-text">Ex: Crédito, Débito, Carteira</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Bloco 2: Pagamento, Cartão e Parcelamento -->
+				<div class="form-section-box">
+					<div class="section-header-label">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">credit_card</span>
+						<span>Pagamento, Cartão e Parcelamento</span>
+					</div>
+
+					<div class="fields-grid">
+						<!-- Forma de Pagamento -->
+						<div class="field-cell span-6">
+							<label class="form-label-sys" for="dsFormaDePagamento">Forma de Pagamento</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">account_balance_wallet</span>
+								<select class="form-select form-select-sys" id="dsFormaDePagamento" name="dsFormaDePagamento">
+									<option th:each="formadepagamento: ${formapagto}" th:text="${formadepagamento.descricao}">1</option>
+								</select>
+							</div>
+							<div id="formadepagamento" class="helper-text">Ex: Espécie, Parcelado</div>
+						</div>
+
+						<!-- Cartão -->
+						<div class="field-cell span-6">
+							<label class="form-label-sys" for="dsCartao">Cartão</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">credit_card</span>
+								<select class="form-select form-select-sys" id="dsCartao" name="dsCartao">
+									<option th:each="cartoes: ${cartao}" th:text="${cartoes.dsCartao}"></option>
+								</select>
+							</div>
+							<div id="cartao" class="helper-text">Selecione um Cartão</div>
+						</div>
+
+						<!-- Quantidade de Parcelas -->
+						<div class="field-cell span-4">
+							<label class="form-label-sys" for="nrParcela">Quantidade de Parcelas</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">format_list_numbered</span>
+								<select class="form-select form-select-sys" id="nrParcela" name="nrParcelas">
+									<option>1</option>
+									<option>2</option>
+									<option>3</option>
+									<option>4</option>
+									<option>5</option>
+									<option>6</option>
+									<option>7</option>
+									<option>8</option>
+									<option>9</option>
+									<option>10</option>
+									<option>11</option>
+									<option>12</option>
+								</select>
+							</div>
+							<div id="parcelas" class="helper-text">Informe a quantidade de parcelas</div>
+						</div>
+
+						<!-- Pago? -->
+						<div class="field-cell span-4">
+							<label class="form-label-sys" for="snpago">Pago?</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">task_alt</span>
+								<select class="form-select form-select-sys" id="snpago" name="snPago">
+									<option>Não</option>
+									<option>SIM</option>
+								</select>
+							</div>
+							<div class="helper-text" id="pago">Informe se o lançamento já foi pago.</div>
+						</div>
+
+						<!-- Valor a Pagar R$ -->
+						<div class="field-cell span-4">
+							<label class="form-label-sys" for="vlpago">Valor a Pagar R$ *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">attach_money</span>
+								<input class="form-control-sys form-control-valor"
+									   type="numeric"
+									   inputmode="decimal"
+									   onfocus="this.value=''"
+									   id="vlpago"
+									   name="vlPago"
+									   th:value="${lancamentos.vlPago}"
+									   required="required"
+									   onkeypress="$(this).mask('9999.990,00')" />
+							</div>
+							<div class="helper-text" id="valorPago">Informe o valor pago.</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Bloco 3: Observações -->
+				<div class="form-section-box" style="margin-bottom: 0;">
+					<div class="section-header-label">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">notes</span>
+						<span>Detalhes Adicionais</span>
+					</div>
+
+					<div class="field-cell">
+						<label class="form-label-sys" for="floatingTextarea">Observação</label>
+						<textarea class="form-textarea-sys"
+								  placeholder="Adicione informações adicionais para o lançamento..."
+								  id="floatingTextarea"
+								  name="observacao"
+								  th:text="${lancamentos.observacao}"
+								  th:value="${lancamentos.observacao}"></textarea>
+						<div class="helper-text">Adicione informações adicionais para o lançamento</div>
+					</div>
+				</div>
+
+				<!-- Barra de Ações Inferior -->
+				<div class="actions-footer">
+					<span class="actions-label">Navegação e Confirmação</span>
+					<div class="actions-grid">
+						<a th:if="${chave}=='N'" href="/" class="btn-sys btn-sys-home">
+							<span class="material-symbols-outlined" aria-hidden="true">home</span>
+							<span>Home</span>
+						</a>
+
+						<a th:if="${chave}=='S'" href="/dashboard" th:href="@{/dashboard}" class="btn-sys btn-sys-home">
+							<span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+							<span>Home</span>
+						</a>
+
+						<button th:if="${status}=='A'" type="submit" class="btn-sys btn-sys-primary">
+							<span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+							<span>Cadastrar</span>
+						</button>
+
+						<button th:if="${status}=='F'" type="submit" class="btn-sys btn-sys-primary disabled">
+							<span class="material-symbols-outlined" aria-hidden="true">block</span>
+							<span>Cadastrar</span>
+						</button>
+					</div>
+				</div>
+
+			</form>
+		</section>
+	</main>
+
+	<script type="text/javascript">
+		function limpar() {
+			document.getElementById("vlpago").reset();
+		}
+	</script>
+
+	<!-- Ícones Feather (compatibilidade) -->
+	<script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
+	<script>
+		if (typeof feather !== 'undefined') {
+			feather.replace();
+		}
+	</script>
 </body>
-<script
-	src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"
-	integrity="sha384-U1DAWAznBHeqEIlVSCgzq+c9gqGAJn5c/t99JyeKa9xxaYpSvHU5awsuZVVFIhvj"
-	crossorigin="anonymous">
-</script>
- <!-- Script necessário para o funcionamento da NavBar-->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
-<script type="text/javascript">
-	function limpar(){
-		document.getElementById("vlpago").reset();
-	}
-</script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
-	<!-- Necessário para execição dos ícones feather-->
-<script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
-<script>
-   feather.replace()
- </script>
-  <!--JavaScript at end of body for optimized loading-->
-      <script type="text/javascript" src="materialize/js/materialize.min.js"></script>
-   <script type="text/javascript">
-	 $(document).ready(function() {
-	   M.updateTextFields();
- });
- </script>
- 
-    </body>
 </html>

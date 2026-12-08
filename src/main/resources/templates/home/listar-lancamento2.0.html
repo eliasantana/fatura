@@ -1,264 +1,1214 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragmento :: head('Lançamentos - Listar') }">
-<meta name="viewport" content="width=device-width">
-<meta charset="UTF-8">
-<title>Lançamentos 2.0 </title>
-    
-</head>
-<body style="font-size: 15px;">
-	<nav th:replace="~{navfragment:: nav }"></nav>
-	<div class="container" style="width: 100%">
-		<div class="row mt-2 mb-2">
-					<div class="col">
-					<!-- tete  -->
-					<table>
-							<tr>
-								<td width="10%">
-								<!-- Filtros -->
-										<div class="dropdown">
-											<a class="btn btn-secondary dropdown-toggle mt-2" href="#" role="button"	id="dropdownMenuLink" data-bs-toggle="dropdown"	aria-expanded="false" style="width: 150px;" >Filtros 
-													<svg xmlns="http://www.w3.org/2000/svg" width="25"	height="25" fill="currentColor" class="bi bi-coin"	viewBox="0 0 16 16">
-																						  <path	d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9H5.5zm2.177-2.166c-.59-.137-.91-.416-.91-.836 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435 1.048.91 0 .542-.412.914-1.135.982V8.518l.087.02z" />
-																						  <path	d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
-																						  <path	d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11zm0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12z" />
-													</svg>
-											</a>
-											<ul class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-												<li><a class="dropdown-item" href="/chaves/alterar/FIXA_LANCAMENTO/T">Todos</a></li>
-												<li><a class="dropdown-item" href="/chaves/alterar/FIXA_LANCAMENTO/C">Crédito</a></li>
-												<li><a class="dropdown-item" href="/chaves/alterar/FIXA_LANCAMENTO/D">Débito</a></li>
-												<li><a class="dropdown-item" href="/chaves/alterar/FIXA_LANCAMENTO/DI">Dinheiro</a></li>
-											</ul>
-										<!-- Filtros -->
-								</td>
-								<td>
-									<!-- Menu  Próxima Competência-->
-								<div class="dropdown">											
-													<div class="btn-group">
-													  <form method="post" action="/chaves/alterar/SN_PROXIMA_COMPETENCIA">
-																			<button th:if="${proximacompetencia=='N'}" class="btn btn-danger mt-2" 	type="submit"><span th:text="'Atual:  '+${competencia}"> Próxima Competência >></span></button>
-																			<button th:if="${proximacompetencia=='S'}" class="btn btn-danger mt-2" type="submit"  ><span th:text="'Comp.  '+${competencia}"> Próxima Competência >></span></button>
-															</form>
-													  <button type="button" class="btn btn-danger dropdown-toggle dropdown-toggle-split mt-2" data-bs-toggle="dropdown" aria-expanded="false">
-													  		  <span class="visually-hidden -mt-2">Toggle Dropdown</span>
-													  </button>
-													  <ul class="dropdown-menu">
-													  
-													    <li><a class="dropdown-item" href="#"></a></li>
-													    <li>
-													    	 <a href="/lotecontabil/processar" class="dropdown-item"	th:if="${status=='A'}"> Fechamento Contábil <svg
-																			xmlns="http://www.w3.org/2000/svg" width="25" height="25" 	fill="currentColor" class="bi bi-boxes" viewBox="0 0 16 16">
-																							  <path	d="M7.752.066a.5.5 0 0 1 .496 0l3.75 2.143a.5.5 0 0 1 .252.434v3.995l3.498 2A.5.5 0 0 1 16 9.07v4.286a.5.5 0 0 1-.252.434l-3.75 2.143a.5.5 0 0 1-.496 0l-3.502-2-3.502 2.001a.5.5 0 0 1-.496 0l-3.75-2.143A.5.5 0 0 1 0 13.357V9.071a.5.5 0 0 1 .252-.434L3.75 6.638V2.643a.5.5 0 0 1 .252-.434L7.752.066ZM4.25 7.504 1.508 9.071l2.742 1.567 2.742-1.567L4.25 7.504ZM7.5 9.933l-2.75 1.571v3.134l2.75-1.571V9.933Zm1 3.134 2.75 1.571v-3.134L8.5 9.933v3.134Zm.508-3.996 2.742 1.567 2.742-1.567-2.742-1.567-2.742 1.567Zm2.242-2.433V3.504L8.5 5.076V8.21l2.75-1.572ZM7.5 8.21V5.076L4.75 3.504v3.134L7.5 8.21ZM5.258 2.643 8 4.21l2.742-1.567L8 1.076 5.258 2.643ZM15 9.933l-2.75 1.571v3.134L15 13.067V9.933ZM3.75 14.638v-3.134L1 9.933v3.134l2.75 1.571Z" />
-																		</svg>
-															</a>
-																	<a href="/lotecontabil/processar" class="btn btn-warning disabled"	th:if="${status=='F'}"> Fechamento Contábil 
-																	<svg	xmlns="http://www.w3.org/2000/svg" width="25" height="25" 	fill="currentColor" class="bi bi-boxes" viewBox="0 0 16 16">
-																						  <path d="M7.752.066a.5.5 0 0 1 .496 0l3.75 2.143a.5.5 0 0 1 .252.434v3.995l3.498 2A.5.5 0 0 1 16 9.07v4.286a.5.5 0 0 1-.252.434l-3.75 2.143a.5.5 0 0 1-.496 0l-3.502-2-3.502 2.001a.5.5 0 0 1-.496 0l-3.75-2.143A.5.5 0 0 1 0 13.357V9.071a.5.5 0 0 1 .252-.434L3.75 6.638V2.643a.5.5 0 0 1 .252-.434L7.752.066ZM4.25 7.504 1.508 9.071l2.742 1.567 2.742-1.567L4.25 7.504ZM7.5 9.933l-2.75 1.571v3.134l2.75-1.571V9.933Zm1 3.134 2.75 1.571v-3.134L8.5 9.933v3.134Zm.508-3.996 2.742 1.567 2.742-1.567-2.742-1.567-2.742 1.567Zm2.242-2.433V3.504L8.5 5.076V8.21l2.75-1.572ZM7.5 8.21V5.076L4.75 3.504v3.134L7.5 8.21ZM5.258 2.643 8 4.21l2.742-1.567L8 1.076 5.258 2.643ZM15 9.933l-2.75 1.571v3.134L15 13.067V9.933ZM3.75 14.638v-3.134L1 9.933v3.134l2.75 1.571Z" />
-																	</svg>
-																</a> 	
-													    </li>
-													    <li>
-																<a href="/lancamento/pagartodos" class="dropdown-item">Pagar Todos <svg xmlns="http://www.w3.org/2000/svg" width="25"
-																		height="25" fill="currentColor" class="bi bi-coin"	viewBox="0 0 16 16">
-																		  <path	d="M5.5 9.511c.076.954.83 1.697 2.182 1.785V12h.6v-.709c1.4-.098 2.218-.846 2.218-1.932 0-.987-.626-1.496-1.745-1.76l-.473-.112V5.57c.6.068.982.396 1.074.85h1.052c-.076-.919-.864-1.638-2.126-1.716V4h-.6v.719c-1.195.117-2.01.836-2.01 1.853 0 .9.606 1.472 1.613 1.707l.397.098v2.034c-.615-.093-1.022-.43-1.114-.9H5.5zm2.177-2.166c-.59-.137-.91-.416-.91-.836 0-.47.345-.822.915-.925v1.76h-.005zm.692 1.193c.717.166 1.048.435 1.048.91 0 .542-.412.914-1.135.982V8.518l.087.02z" />
-																		  <path	d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
-																		  <path	d="M8 13.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11zm0 .5A6 6 0 1 0 8 2a6 6 0 0 0 0 12z" />
-																	</svg>
-																</a>
-														</li>
-													    <li>
-													    	<a href="/relatorio/imprimir/"	th:href="@{/relatorio/imprimir/(nmrelatorio='relatoriodacompetencia',acao='v')}"	class="dropdown-item"> Relatório
-																	 <svg	xmlns="http://www.w3.org/2000/svg" width="25" height="25"	fill="currentColor" class="bi bi-filetype-pdf" viewBox="0 0 16 16"> 
-																	 <path fill-rule="evenodd"
-																			d="M14 4.5V14a2 2 0 0 1-2 2h-1v-1h1a1 1 0 0 0 1-1V4.5h-2A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v9H2V2a2 2 0 0 1 2-2h5.5L14 4.5ZM1.6 11.85H0v3.999h.791v-1.342h.803c.287 0 .531-.057.732-.173.203-.117.358-.275.463-.474a1.42 1.42 0 0 0 .161-.677c0-.25-.053-.476-.158-.677a1.176 1.176 0 0 0-.46-.477c-.2-.12-.443-.179-.732-.179Zm.545 1.333a.795.795 0 0 1-.085.38.574.574 0 0 1-.238.241.794.794 0 0 1-.375.082H.788V12.48h.66c.218 0 .389.06.512.181.123.122.185.296.185.522Zm1.217-1.333v3.999h1.46c.401 0 .734-.08.998-.237a1.45 1.45 0 0 0 .595-.689c.13-.3.196-.662.196-1.084 0-.42-.065-.778-.196-1.075a1.426 1.426 0 0 0-.589-.68c-.264-.156-.599-.234-1.005-.234H3.362Zm.791.645h.563c.248 0 .45.05.609.152a.89.89 0 0 1 .354.454c.079.201.118.452.118.753a2.3 2.3 0 0 1-.068.592 1.14 1.14 0 0 1-.196.422.8.8 0 0 1-.334.252 1.298 1.298 0 0 1-.483.082h-.563v-2.707Zm3.743 1.763v1.591h-.79V11.85h2.548v.653H7.896v1.117h1.606v.638H7.896Z" />
-																	</svg>
-																</a> 
-													    </li>
-													    <li>
-													    		<a class="dropdown-item" 	href="/lancamento/relxlscompetencia">Gerar Planilha 
-																		 <svg		xmlns="http://www.w3.org/2000/svg" width="25" height="25" 	fill="currentColor" class="bi bi-file-earmark-excel" 	viewBox="0 0 16 16">
-																		  		<path	d="M5.884 6.68a.5.5 0 1 0-.768.64L7.349 10l-2.233 2.68a.5.5 0 0 0 .768.64L8 10.781l2.116 2.54a.5.5 0 0 0 .768-.641L8.651 10l2.233-2.68a.5.5 0 0 0-.768-.64L8 9.219l-2.116-2.54z" />
-																		  		<path	d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z" />
-																		</svg>
-																</a>
-													    </li>
-													  </ul>
-													</div>
-										<!-- Fim  Menu  Próxima Competência-->		
-								</td>
-							</tr>
-					</table>				
-				    <h5 th:if ="${filtro}==T"> Filtrando: Todas as formas de Pagamento</h5>
-				    <h5 th:if ="${filtro}==C">Filtrando: Crédito</h5>
-				     <h5 th:if ="${filtro}==D">Filtrando: Débito</h5>
-				     <h5 th:if ="${filtro}==DI">Filtrando: Dinheiro</h5>
-			    	<ul class="collapsible">
-							    <li  th:each="lancamento : ${lancamentos}" >							 
-							    <table>							   
-							    		<tr>
-							    				<td width="2%"> 
-							    				 <img   th:if="${lancamento.cartao.cdCartao}!=null" alt=""width="20px" height="20px"	th:src="|/cartao/getimagem/${lancamento.cartao.cdCartao}|" />	
-							    				</td>
-							    				 <td  th:text="${#temporals.format(lancamento.dtCompetencia, 'dd/MM/yyyy')}" align="left"></td>
-							    				 <td align="right" width="100%">
-							    				 		<span class="badge bg-primary rounded-pill indigo lighten-1 accent-2"  th:text=" 'R$ ' + ${#numbers.formatDecimal(lancamento.vlPago,1,2,'COMMA')}"  style="color: white;">1</span>
-							    				 </td>
-							    				  <td align="right" width="100%">
-							    				 		<span class="badge bg-primary rounded-pill red lighten-1 accent-2"  th:text="Pago"   th:if="${lancamento.snPago}=='SIM'"   style="color: white;">1</span>
-							    				 </td>
-							    		</tr>
-							    </table>
-							      <div class="collapsible-header" th:text="${lancamento.cdLancamento} + ' - '+  ${lancamento.dsLancamento}"> </div>
-							      <div class="collapsible-body">
-										 <span class="badge bg-primary rounded-pill indigo lighten-1 accent-2"   th:text="${lancamento.formaDePagamento.descricao}" style="color: white;">Forma de Pagamento</span>										
-										 <span class="badge bg-primary rounded-pill indigo lighten-1 accent-2"   th:text="${lancamento.tipoLancamento.dsTipoLancamento}" style="color: white;"></span>	
-										 <a href="/lancamento/detalhe/"		th:href="@{'/lancamento/detalhe/' +  ${lancamento.cdLancamento}}"	target="_blank" class="waves-effect indigo lighten-1  btn"> 
-										 		<i class="material-icons center">description</i>
-										</a>										
-										  <img   th:if="${lancamento.cartao.cdCartao}!=null" alt=""width="40px" height="40px"	th:src="|/cartao/getimagem/${lancamento.cartao.cdCartao}|" />	  
-										 <table>
-										 		<tr>
-										 			<td>										 				
-										 				   <a  th:if="${lancamento.snPago}=='Não'"   href="/lancamento/pagar/"	th:href="@{'/lancamento/pagar/'  + ${lancamento.cdLancamento}}" class="waves-effect indigo lighten-1 btn mt-2"><i class="material-icons center">account_balance_wallet</i></a>
-										 				   <a  href="/lancamento/alterar/"		th:href="@{'/lancamento/alterar/'  + ${lancamento.cdLancamento}}"			 class="waves-effect indigo lighten-1 btn mt-2"><i class="material-icons center">create</i></a> 
-										 				   <a  href="/lancamento/anexar"	th:if="${lancamento.dsAnexo==null}"	th:href="@{'/lancamento/anexar/'  + ${lancamento.cdLancamento}}"	 class="waves-effect lighten-1 btn mt-2"><i class="material-icons center">attachment</i></a>
-										 			    	<a href="/lancamento/anexo/"		th:href="@{'/lancamento/anexo/'  + ${lancamento.cdLancamento}}" th:if="${lancamento.dsAnexo!=null}" class="waves-effec  indigo lighten-1 btn mt-2" 	th:alt="teste" target="_blank">	<i class="material-icons center">attachment</i></a>
-										 				   <a   href="/lancamento/clonar"  th:if="${lancamento.snPago}=='Não'" 	th:href="@{'/lancamento/clonar/'  + ${lancamento.cdLancamento}}"	 class="waves-effectindigo lighten-1 btn mt-2"><i class="material-icons center">control_point_duplicate</i></a>
-										 				   <a th:if="${lancamento.snPago}=='Não'"   href="/lancamento/transfetir/"	th:href="@{'/lancamento/transferir/' + ${lancamento.cdLancamento}}"  	 class="waves-effectindigo lighten-1 btn mt-2"><i class="material-icons center">call_missed_outgoing</i></a>
-										 				   <!-- Pesquisar -->
-										 				   <a href="/lancamento/detalhe/" th:href="@{'/lancamento/ajustar?pesquisa=' +  ${lancamento.dsLancamento}}"	target="_blank" class="waves-effect yellow accent-2  btn mt-2 blue-text  text-darken-2">
-															 		<i class="material-icons">autorenew</i>
-															</a>
-										 				   <!-- Modal de Confirmação de Exclusão -->
-															<button type="button" class="btn btn-primary red mt-2" data-bs-toggle="modal" th:attr="data-bs-target='#exampleModal_'+${lancamento.cdLancamento}" data-bs-target="#exampleModal">
-															  <i class="material-icons center">delete</i>
-															</button>															
-															<!-- Modal -->
-															<div class="modal fade" th:id="'exampleModal_'+${lancamento.cdLancamento}" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-															  <div class="modal-dialog">
-															    <div class="modal-content">
-															      <div class="modal-header">
-															        <h1 class="modal-title fs-5" id="exampleModalLabel">Confirmação de Exclusão</h1>
-															        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-															      </div>
-															      <div class="modal-body">
-															      <br>Lançamento
-															        <br th:text="${lancamento.cdLancamento} +' - '+${lancamento.dsLancamento}">
-															      </div>
-															      <div class="modal-footer">
-															        <button type="button" class="btn btn-secondary mr-2" data-bs-dismiss="modal">Cancelar</button>
-															         <a   href="/lancamento/excluir/"		th:href="@{'/lancamento/excluir/'  + ${lancamento.cdLancamento}}"	 class="waves-effect red lighten-1  btn">Confirmar</a>
-															      </div>
-															    </div>
-															  </div>
-															</div>
-										 			</td>
-										 		</tr>
-										 </table>		
-							      </div>
-							    </li>
-							  </ul>
-					<!-- tete  -->
-				<table>
-				
-				<thead>
-				<tr>
-					<th></th>
-				</tr>
-				</thead>
-				<tbody>
-				
-				</tbody>	
-				<tfoot>
-					<tr>
-						<th th:text="'Crédito R$ ' + ${totalcredito} " style="align-items: right;"></th>
-					</tr>
-					<tr>
-						<th th:text="'Débito R$ '+ ${totaldebito} " style="align-items: right;"></th>
-					</tr>
-					<tr>
-						<th th:text="'Dinheiro R$ '+ ${totaldinheiro} " style="align-items: right;"></th>
-					</tr>
-					<tr>
-						<th
-							th:text="'Total Geral R$ '+${#numbers.formatDecimal(#aggregates.sum(lancamentos.![vlPago]),1,2,'COMMA')}"
-							style="align-items: right;"></th>
-						</th>
-					</tr>
-				</tfoot>
-			</table>
-			<!-- FloatButtons-->
-		 	<div class="fixed-action-btn">
-					  <a class="btn-floating btn-large red">
-					    <i class="large material-icons   indigo lighten-1">reorder</i>
-					  </a>
-					  <ul>
-					    <li><a   href="/"  class="btn-floating gray"><i class="material-icons">home</i></a></li>
-					    <li><a   href="/lancamento/cadastro"  class="btn-floating red"><i class="material-icons">add</i></a></li>
-					    <li><a  href="/chaves/alterar/FIXA_LANCAMENTO/T" class="btn-floating green"><i class="material-icons">autorenew</i></a></li>
-					    <!-- Cr[edito -->
-					    <li><a class="btn-floating red"  href="/chaves/alterar/FIXA_LANCAMENTO/C"><i class="material-icons">credit_card</i></a></li>
-					    <!-- Fixar lancamentos no Débito -->
-					    <li><a   href="/chaves/alterar/FIXA_LANCAMENTO/DI" class="btn-floating yellow darken-1"><i class="material-icons">account_balance_wallet</i></a></li>
-					    <li><a  href="/chaves/alterar/FIXA_LANCAMENTO/D" class="btn-floating blue"><i class="material-icons">attach_money</i></a></li>
-						  <!--
-						  <li><a  href="/veiculo/atualizar" class="btn-floating blue light-green"><i class="material-icons">drive_eta</i></a></li>
-						  -->
-						  <li><a  href="/abastecimento/registrar" class="btn-floating blue light-green"><i class="material-icons">local_gas_station</i></a></li>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
 
-					  </ul>
+<head th:replace="~{fragmento :: head('Lançamentos - Listar') }">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<title>Lançamentos 2.0</title>
+</head>
+
+<body class="sysfatura-body">
+	<style type="text/css">
+		body.sysfatura-body {
+			min-height: 100dvh;
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			background-color: var(--sys-bg-pagina, #f1f5f9);
+			background-image:
+				radial-gradient(circle at top right, rgba(13, 148, 136, 0.13), transparent 46%),
+				radial-gradient(circle at bottom left, rgba(6, 78, 59, 0.09), transparent 46%);
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			font-size: 15px;
+			color: var(--sys-texto-principal, #0f172a);
+			padding-bottom: 5.5rem;
+		}
+
+		.nav-wrapper {
+			width: 100%;
+			position: relative;
+			z-index: 20;
+		}
+
+		.sys-main {
+			flex: 1;
+			width: 100%;
+			max-width: 1120px;
+			margin: 0 auto;
+			padding: 1.25rem 0.9rem 2rem;
+		}
+
+		@media (min-width: 576px) {
+			.sys-main {
+				padding: 2rem 1.5rem 2.5rem;
+			}
+		}
+
+		/* Cabeçalho e Controles de Competência/Filtro */
+		.header-surface {
+			background: #ffffff;
+			border-radius: 1.35rem;
+			padding: 1.35rem 1.1rem;
+			box-shadow: 0 16px 38px rgba(6, 78, 59, 0.09);
+			border: 1px solid rgba(13, 148, 136, 0.18);
+			margin-bottom: 1.25rem;
+		}
+
+		@media (min-width: 576px) {
+			.header-surface {
+				padding: 1.75rem 1.75rem;
+			}
+		}
+
+		.hero-top {
+			display: flex;
+			flex-direction: column;
+			gap: 1rem;
+			padding-bottom: 1.15rem;
+			border-bottom: 1px solid #e2e8f0;
+			margin-bottom: 1.15rem;
+		}
+
+		@media (min-width: 768px) {
+			.hero-top {
+				flex-direction: row;
+				align-items: center;
+				justify-content: space-between;
+			}
+		}
+
+		.hero-brand {
+			display: flex;
+			align-items: center;
+			gap: 0.85rem;
+		}
+
+		.hero-icon-badge {
+			width: 52px;
+			height: 52px;
+			min-width: 52px;
+			border-radius: 1rem;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			color: #ffffff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.25);
+		}
+
+		.card-kicker {
+			display: block;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: #0d9488;
+		}
+
+		.page-title-sys {
+			font-size: 1.4rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0.1rem 0 0 0;
+			line-height: 1.2;
+		}
+
+		.page-subtitle-sys {
+			font-size: 0.84rem;
+			color: #475569;
+			margin: 0.2rem 0 0 0;
+		}
+
+		/* Barra de Ferramentas Mobile-First */
+		.toolbar-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 0.75rem;
+		}
+
+		@media (min-width: 640px) {
+			.toolbar-grid {
+				grid-template-columns: auto 1fr;
+				align-items: center;
+			}
+		}
+
+		.btn-filtro-sys {
+			width: 100%;
+			min-height: 48px;
+			border-radius: 0.85rem;
+			background-color: #f8fafc;
+			border: 1.5px solid #cbd5e1;
+			color: #0f172a;
+			font-size: 0.9rem;
+			font-weight: 600;
+			padding: 0.55rem 1rem;
+			display: inline-flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.65rem;
+			text-decoration: none;
+			transition: border-color 0.2s ease, background-color 0.2s ease;
+		}
+
+		@media (min-width: 640px) {
+			.btn-filtro-sys {
+				min-width: 175px;
+			}
+		}
+
+		.btn-filtro-sys:hover,
+		.btn-filtro-sys:focus {
+			border-color: #0d9488;
+			background-color: #ecfdf5;
+			color: #064e3b;
+		}
+
+		.competencia-group {
+			display: flex;
+			width: 100%;
+		}
+
+		@media (min-width: 640px) {
+			.competencia-group {
+				justify-content: flex-end;
+			}
+		}
+
+		.competencia-group .btn-group {
+			width: 100%;
+		}
+
+		@media (min-width: 640px) {
+			.competencia-group .btn-group {
+				width: auto;
+			}
+		}
+
+		.competencia-group form {
+			flex: 1;
+			display: flex;
+			margin: 0;
+		}
+
+		.btn-competencia-main {
+			flex: 1;
+			min-height: 48px;
+			border-top-left-radius: 0.85rem !important;
+			border-bottom-left-radius: 0.85rem !important;
+			border-top-right-radius: 0 !important;
+			border-bottom-right-radius: 0 !important;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border: 1.5px solid #0d9488;
+			color: #ffffff !important;
+			font-size: 0.9rem;
+			font-weight: 700;
+			padding: 0.55rem 1.1rem;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.45rem;
+			box-shadow: 0 6px 16px rgba(13, 148, 136, 0.22);
+		}
+
+		.btn-competencia-main:hover {
+			background: linear-gradient(135deg, #043927 0%, #0f766e 100%);
+			color: #ffffff !important;
+		}
+
+		.btn-competencia-split {
+			min-height: 48px;
+			min-width: 48px;
+			border-top-right-radius: 0.85rem !important;
+			border-bottom-right-radius: 0.85rem !important;
+			border-top-left-radius: 0 !important;
+			border-bottom-left-radius: 0 !important;
+			background-color: #064e3b;
+			border: 1.5px solid #064e3b;
+			color: #ffffff !important;
+		}
+
+		.btn-competencia-split:hover,
+		.btn-competencia-split:focus {
+			background-color: #043927;
+			color: #ffffff !important;
+		}
+
+		.dropdown-menu-sys {
+			border-radius: 1rem;
+			border: 1px solid #e2e8f0;
+			padding: 0.45rem;
+			box-shadow: 0 18px 36px rgba(15, 23, 42, 0.16);
+			min-width: 230px;
+			z-index: 1030;
+		}
+
+		.dropdown-menu-sys .dropdown-item {
+			display: flex;
+			align-items: center;
+			gap: 0.6rem;
+			padding: 0.6rem 0.85rem;
+			border-radius: 0.7rem;
+			font-size: 0.88rem;
+			font-weight: 600;
+			color: #0f172a;
+			min-height: 42px;
+		}
+
+		.dropdown-menu-sys .dropdown-item:hover {
+			background-color: #ecfdf5;
+			color: #064e3b;
+		}
+
+		/* Banner de Filtro Ativo + Pesquisa Rápida */
+		.filter-status-bar {
+			display: flex;
+			flex-direction: column;
+			gap: 0.75rem;
+			margin-top: 1rem;
+			padding-top: 1rem;
+			border-top: 1px dashed #cbd5e1;
+		}
+
+		@media (min-width: 768px) {
+			.filter-status-bar {
+				flex-direction: row;
+				align-items: center;
+				justify-content: space-between;
+			}
+		}
+
+		.active-filter-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.45rem;
+			background-color: #ecfdf5;
+			border: 1px solid #a7f3d0;
+			color: #064e3b;
+			font-size: 0.84rem;
+			font-weight: 700;
+			padding: 0.45rem 0.9rem;
+			border-radius: 999px;
+			margin: 0;
+		}
+
+		.search-inline-wrap {
+			position: relative;
+			width: 100%;
+		}
+
+		@media (min-width: 768px) {
+			.search-inline-wrap {
+				max-width: 320px;
+			}
+		}
+
+		.search-inline-wrap .material-symbols-outlined {
+			position: absolute;
+			left: 0.85rem;
+			top: 50%;
+			transform: translateY(-50%);
+			font-size: 1.15rem;
+			color: #475569;
+			pointer-events: none;
+		}
+
+		.search-inline-input {
+			width: 100%;
+			min-height: 44px;
+			padding: 0.5rem 0.9rem 0.5rem 2.5rem;
+			border-radius: 0.8rem;
+			border: 1.5px solid #cbd5e1;
+			background-color: #f8fafc;
+			font-size: 0.9rem;
+			color: #0f172a;
+		}
+
+		.search-inline-input:focus {
+			outline: none;
+			border-color: #0d9488;
+			background-color: #ffffff;
+			box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+		}
+
+		/* Cards KPI de Resumo (Totalizadores) */
+		.kpi-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.75rem;
+			margin-bottom: 1.25rem;
+		}
+
+		@media (min-width: 768px) {
+			.kpi-grid {
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 1rem;
+			}
+		}
+
+		.kpi-card {
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 1rem;
+			padding: 0.95rem 1rem;
+			box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+		}
+
+		.kpi-card.kpi-total {
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border-color: #0d9488;
+			color: #ffffff;
+			box-shadow: 0 10px 24px rgba(13, 148, 136, 0.24);
+		}
+
+		.kpi-top {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.4rem;
+			margin-bottom: 0.4rem;
+		}
+
+		.kpi-label {
+			font-size: 0.74rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			color: #475569;
+		}
+
+		.kpi-card.kpi-total .kpi-label {
+			color: #ccfbf1;
+		}
+
+		.kpi-value {
+			font-size: 1.05rem;
+			font-weight: 800;
+			font-variant-numeric: tabular-nums;
+			color: #0f172a;
+			line-height: 1.25;
+		}
+
+		@media (min-width: 576px) {
+			.kpi-value {
+				font-size: 1.15rem;
+			}
+		}
+
+		.kpi-card.kpi-total .kpi-value {
+			color: #ffffff;
+		}
+
+		/* Lista Expansível de Lançamentos (Cartões Mobile-First) */
+		.lancamentos-list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			gap: 0.75rem;
+		}
+
+		.lancamento-item {
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 1.1rem;
+			overflow: hidden;
+			box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+			transition: border-color 0.2s ease, box-shadow 0.2s ease;
+		}
+
+		.lancamento-item:hover {
+			border-color: rgba(13, 148, 136, 0.4);
+			box-shadow: 0 8px 20px rgba(6, 78, 59, 0.08);
+		}
+
+		.lancamento-summary-bar {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.65rem;
+			padding: 0.85rem 1rem 0.45rem;
+			background-color: #f8fafc;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		.summary-left {
+			display: flex;
+			align-items: center;
+			gap: 0.55rem;
+			min-width: 0;
+		}
+
+		.cartao-thumb {
+			width: 26px;
+			height: 26px;
+			border-radius: 0.45rem;
+			object-fit: contain;
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			padding: 2px;
+		}
+
+		.data-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.3rem;
+			font-size: 0.8rem;
+			font-weight: 600;
+			color: #475569;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.summary-right {
+			display: flex;
+			align-items: center;
+			gap: 0.45rem;
+			flex-shrink: 0;
+		}
+
+		.valor-pill {
+			display: inline-flex;
+			align-items: center;
+			background-color: #ecfdf5;
+			border: 1px solid #a7f3d0;
+			color: #064e3b;
+			font-size: 0.88rem;
+			font-weight: 800;
+			font-variant-numeric: tabular-nums;
+			padding: 0.25rem 0.7rem;
+			border-radius: 999px;
+		}
+
+		.status-pago-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.2rem;
+			background-color: #dcfce7;
+			border: 1px solid #86efac;
+			color: #166534;
+			font-size: 0.74rem;
+			font-weight: 700;
+			padding: 0.22rem 0.6rem;
+			border-radius: 999px;
+			text-transform: uppercase;
+		}
+
+		/* Gatilho Clicável do Acordeão */
+		.lancamento-toggle-btn {
+			width: 100%;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.75rem;
+			padding: 0.75rem 1rem 0.85rem;
+			background-color: #ffffff;
+			border: none;
+			text-align: left;
+			font-size: 0.96rem;
+			font-weight: 700;
+			color: #0f172a;
+			cursor: pointer;
+			line-height: 1.35;
+		}
+
+		.lancamento-toggle-btn .chevron-icon {
+			color: #0d9488;
+			font-size: 22px;
+			flex-shrink: 0;
+			transition: transform 0.2s ease;
+		}
+
+		.lancamento-toggle-btn[aria-expanded="true"] .chevron-icon {
+			transform: rotate(180deg);
+		}
+
+		/* Corpo Expansível */
+		.lancamento-collapse-body {
+			padding: 1rem;
+			background-color: #fafcfb;
+			border-top: 1px dashed #cbd5e1;
+		}
+
+		.meta-tags-row {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.45rem;
+			margin-bottom: 0.9rem;
+		}
+
+		.meta-chip {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.3rem;
+			background-color: #ffffff;
+			border: 1px solid #cbd5e1;
+			color: #0f172a;
+			font-size: 0.78rem;
+			font-weight: 600;
+			padding: 0.3rem 0.7rem;
+			border-radius: 999px;
+		}
+
+		.cartao-detail-thumb {
+			width: 36px;
+			height: 36px;
+			border-radius: 0.55rem;
+			object-fit: contain;
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			padding: 3px;
+		}
+
+		/* Grid de Ações do Lançamento (Toque Confortável no Mobile) */
+		.item-actions-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.5rem;
+		}
+
+		@media (min-width: 576px) {
+			.item-actions-grid {
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+			}
+		}
+
+		@media (min-width: 992px) {
+			.item-actions-grid {
+				grid-template-columns: repeat(8, minmax(0, 1fr));
+			}
+		}
+
+		.action-tile-btn {
+			min-height: 44px;
+			padding: 0.45rem 0.6rem;
+			border-radius: 0.75rem;
+			font-size: 0.78rem;
+			font-weight: 600;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.35rem;
+			text-decoration: none;
+			border: 1.5px solid transparent;
+			cursor: pointer;
+			transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+		}
+
+		.action-tile-btn:active {
+			transform: scale(0.97);
+		}
+
+		.action-tile-btn .material-symbols-outlined {
+			font-size: 18px;
+		}
+
+		.tile-emerald {
+			background-color: #ecfdf5;
+			border-color: #a7f3d0;
+			color: #065f46;
+		}
+
+		.tile-emerald:hover {
+			background-color: #d1fae5;
+			color: #043927;
+		}
+
+		.tile-teal {
+			background-color: #f0fdfa;
+			border-color: #99f6e4;
+			color: #0f766e;
+		}
+
+		.tile-teal:hover {
+			background-color: #ccfbf1;
+			color: #115e59;
+		}
+
+		.tile-slate {
+			background-color: #f1f5f9;
+			border-color: #cbd5e1;
+			color: #334155;
+		}
+
+		.tile-slate:hover {
+			background-color: #e2e8f0;
+			color: #0f172a;
+		}
+
+		.tile-amber {
+			background-color: #fffbeb;
+			border-color: #fde68a;
+			color: #92400e;
+		}
+
+		.tile-amber:hover {
+			background-color: #fef3c7;
+			color: #78350f;
+		}
+
+		.tile-danger {
+			background-color: #fef2f2;
+			border-color: #fecaca;
+			color: #b91c1c;
+		}
+
+		.tile-danger:hover {
+			background-color: #fee2e2;
+			color: #991b1b;
+		}
+
+		/* Modal de Exclusão na raiz do body */
+		.modal {
+			z-index: 2050 !important;
+		}
+
+		.modal-backdrop {
+			z-index: 2040 !important;
+		}
+
+		.modal-content-sys {
+			border-radius: 1.25rem;
+			border: 1px solid #e2e8f0;
+			background-color: #ffffff;
+			box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+			overflow: hidden;
+		}
+
+		/* Botão Flutuante (FAB) Nativo sem Materialize */
+		.fab-container {
+			position: fixed;
+			right: 1.2rem;
+			bottom: 1.2rem;
+			z-index: 1020;
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 0.65rem;
+		}
+
+		.fab-menu {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: none;
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 0.5rem;
+		}
+
+		.fab-container.open .fab-menu {
+			display: flex;
+		}
+
+		.fab-item-link {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.55rem;
+			background: #ffffff;
+			border: 1px solid #cbd5e1;
+			color: #0f172a;
+			padding: 0.45rem 0.85rem;
+			border-radius: 999px;
+			font-size: 0.8rem;
+			font-weight: 700;
+			text-decoration: none;
+			box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+			transition: transform 0.15s ease, background-color 0.15s ease;
+		}
+
+		.fab-item-link:hover {
+			background-color: #ecfdf5;
+			border-color: #0d9488;
+			color: #064e3b;
+		}
+
+		.fab-dot {
+			width: 30px;
+			height: 30px;
+			border-radius: 50%;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			color: #ffffff;
+		}
+
+		.fab-trigger-btn {
+			width: 56px;
+			height: 56px;
+			border-radius: 50%;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			color: #ffffff;
+			border: 2px solid rgba(255, 255, 255, 0.35);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 10px 25px rgba(6, 78, 59, 0.38);
+			cursor: pointer;
+			transition: transform 0.2s ease;
+		}
+
+		.fab-container.open .fab-trigger-btn {
+			transform: rotate(90deg);
+		}
+	</style>
+
+	<!-- Nav Bar -->
+	<header class="nav-wrapper">
+		<nav th:replace="~{navfragment:: nav }"></nav>
+	</header>
+
+	<main class="sys-main">
+
+		<!-- Cabeçalho, Filtros e Competência -->
+		<section class="header-surface" aria-labelledby="titulo-lista-lancamentos">
+			<div class="hero-top">
+				<div class="hero-brand">
+					<div class="hero-icon-badge" aria-hidden="true">
+						<span class="material-symbols-outlined">receipt_long</span>
+					</div>
+					<div>
+						<span class="card-kicker">Movimentação Financeira</span>
+						<h1 id="titulo-lista-lancamentos" class="page-title-sys">Lançamentos 2.0</h1>
+						<p class="page-subtitle-sys">Acompanhe receitas, despesas, baixas e fechamento por competência</p>
+					</div>
+				</div>
+
+				<!-- Barra de Filtros e Próxima Competência -->
+				<div class="toolbar-grid">
+					<!-- Dropdown Filtros -->
+					<div class="dropdown">
+						<a class="btn-filtro-sys dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
+							data-bs-toggle="dropdown" aria-expanded="false">
+							<span style="display: inline-flex; align-items: center; gap: 0.45rem;">
+								<span class="material-symbols-outlined" aria-hidden="true" style="color: #0d9488;">filter_list</span>
+								<span>Filtros</span>
+							</span>
+						</a>
+						<ul class="dropdown-menu dropdown-menu-sys" aria-labelledby="dropdownMenuLink">
+							<li>
+								<a class="dropdown-item" href="/chaves/alterar/FIXA_LANCAMENTO/T">
+									<span class="material-symbols-outlined" style="font-size: 18px; color: #0d9488;">apps</span>
+									Todos
+								</a>
+							</li>
+							<li>
+								<a class="dropdown-item" href="/chaves/alterar/FIXA_LANCAMENTO/C">
+									<span class="material-symbols-outlined" style="font-size: 18px; color: #2563eb;">credit_card</span>
+									Crédito
+								</a>
+							</li>
+							<li>
+								<a class="dropdown-item" href="/chaves/alterar/FIXA_LANCAMENTO/D">
+									<span class="material-symbols-outlined" style="font-size: 18px; color: #059669;">payments</span>
+									Débito
+								</a>
+							</li>
+							<li>
+								<a class="dropdown-item" href="/chaves/alterar/FIXA_LANCAMENTO/DI">
+									<span class="material-symbols-outlined" style="font-size: 18px; color: #d97706;">account_balance_wallet</span>
+									Dinheiro
+								</a>
+							</li>
+						</ul>
+					</div>
+
+					<!-- Menu Próxima Competência -->
+					<div class="competencia-group">
+						<div class="btn-group">
+							<form method="post" action="/chaves/alterar/SN_PROXIMA_COMPETENCIA">
+								<button th:if="${proximacompetencia=='N'}" class="btn btn-competencia-main" type="submit">
+									<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">event_available</span>
+									<span th:text="'Atual:  '+${competencia}">Próxima Competência >></span>
+								</button>
+								<button th:if="${proximacompetencia=='S'}" class="btn btn-competencia-main" type="submit">
+									<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">event_repeat</span>
+									<span th:text="'Comp.  '+${competencia}">Próxima Competência >></span>
+								</button>
+							</form>
+							<button type="button" class="btn btn-competencia-split dropdown-toggle dropdown-toggle-split"
+								data-bs-toggle="dropdown" aria-expanded="false">
+								<span class="visually-hidden">Toggle Dropdown</span>
+							</button>
+							<ul class="dropdown-menu dropdown-menu-end dropdown-menu-sys">
+								<li>
+									<a href="/lotecontabil/processar" class="dropdown-item" th:if="${status=='A'}">
+										<span class="material-symbols-outlined" style="font-size: 19px; color: #d97706;">inventory_2</span>
+										Fechamento Contábil
+									</a>
+									<a href="/lotecontabil/processar" class="dropdown-item disabled text-muted" th:if="${status=='F'}">
+										<span class="material-symbols-outlined" style="font-size: 19px;">lock</span>
+										Fechamento Contábil
+									</a>
+								</li>
+								<li>
+									<a href="/lancamento/pagartodos" class="dropdown-item">
+										<span class="material-symbols-outlined" style="font-size: 19px; color: #059669;">paid</span>
+										Pagar Todos
+									</a>
+								</li>
+								<li>
+									<a href="/relatorio/imprimir/"
+									   th:href="@{/relatorio/imprimir/(nmrelatorio='relatoriodacompetencia',acao='v')}"
+									   class="dropdown-item">
+										<span class="material-symbols-outlined" style="font-size: 19px; color: #dc2626;">picture_as_pdf</span>
+										Relatório
+									</a>
+								</li>
+								<li>
+									<a class="dropdown-item" href="/lancamento/relxlscompetencia">
+										<span class="material-symbols-outlined" style="font-size: 19px; color: #16a34a;">table_view</span>
+										Gerar Planilha
+									</a>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</div>
 			</div>
-		 	<!-- Fim - FloatButtons-->
+
+			<!-- Indicador do Filtro Ativo + Pesquisa Rápida -->
+			<div class="filter-status-bar">
+				<div>
+					<h5 class="active-filter-badge" th:if="${filtro}==T">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 17px;">check_circle</span>
+						Filtrando: Todas as formas de Pagamento
+					</h5>
+					<h5 class="active-filter-badge" th:if="${filtro}==C">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 17px;">credit_card</span>
+						Filtrando: Crédito
+					</h5>
+					<h5 class="active-filter-badge" th:if="${filtro}==D">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 17px;">payments</span>
+						Filtrando: Débito
+					</h5>
+					<h5 class="active-filter-badge" th:if="${filtro}==DI">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 17px;">account_balance_wallet</span>
+						Filtrando: Dinheiro
+					</h5>
+				</div>
+
+				<div class="search-inline-wrap">
+					<span class="material-symbols-outlined" aria-hidden="true">search</span>
+					<input type="text" id="filtroRapidoLancamentos" class="search-inline-input"
+						   placeholder="Filtrar lançamentos na tela..." autocomplete="off" />
+				</div>
+			</div>
+		</section>
+
+		<!-- Resumo Consolidado (Totalizadores) -->
+		<section class="kpi-grid" aria-label="Resumo de Valores da Competência">
+			<div class="kpi-card">
+				<div class="kpi-top">
+					<span class="kpi-label">Crédito</span>
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px; color: #2563eb;">credit_card</span>
+				</div>
+				<div class="kpi-value" th:text="'R$ ' + ${totalcredito}">R$ 0,00</div>
+			</div>
+
+			<div class="kpi-card">
+				<div class="kpi-top">
+					<span class="kpi-label">Débito</span>
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px; color: #0d9488;">payments</span>
+				</div>
+				<div class="kpi-value" th:text="'R$ ' + ${totaldebito}">R$ 0,00</div>
+			</div>
+
+			<div class="kpi-card">
+				<div class="kpi-top">
+					<span class="kpi-label">Dinheiro</span>
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px; color: #d97706;">account_balance_wallet</span>
+				</div>
+				<div class="kpi-value" th:text="'R$ ' + ${totaldinheiro}">R$ 0,00</div>
+			</div>
+
+			<div class="kpi-card kpi-total">
+				<div class="kpi-top">
+					<span class="kpi-label">Total Geral</span>
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px; color: #99f6e4;">account_balance</span>
+				</div>
+				<div class="kpi-value"
+					 th:text="'R$ ' + ${#numbers.formatDecimal(#aggregates.sum(lancamentos.![vlPago]),1,2,'COMMA')}">
+					R$ 0,00
+				</div>
+			</div>
+		</section>
+
+		<!-- Lista Expansível de Lançamentos (Acordeão Nativo Bootstrap 5) -->
+		<section aria-label="Lista de Lançamentos">
+			<ul class="lancamentos-list" id="listaLancamentos">
+				<li class="lancamento-item" th:each="lancamento : ${lancamentos}">
+
+					<!-- Faixa Superior: Cartão, Data, Valor e Badge Pago -->
+					<div class="lancamento-summary-bar">
+						<div class="summary-left">
+							<img th:if="${lancamento.cartao.cdCartao}!=null"
+								 alt="Cartão"
+								 class="cartao-thumb"
+								 th:src="|/cartao/getimagem/${lancamento.cartao.cdCartao}|" />
+							<span class="data-pill">
+								<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 15px;">calendar_today</span>
+								<span th:text="${#temporals.format(lancamento.dtCompetencia, 'dd/MM/yyyy')}">01/01/2026</span>
+							</span>
+						</div>
+
+						<div class="summary-right">
+							<span class="valor-pill"
+								  th:text="'R$ ' + ${#numbers.formatDecimal(lancamento.vlPago,1,2,'COMMA')}">R$ 0,00</span>
+							<span class="status-pago-pill" th:if="${lancamento.snPago}=='SIM'">Pago</span>
+						</div>
+					</div>
+
+					<!-- Gatilho Clicável do Acordeão -->
+					<button type="button"
+							class="lancamento-toggle-btn"
+							data-bs-toggle="collapse"
+							th:attr="data-bs-target='#collapseLanc_' + ${lancamento.cdLancamento}, aria-controls='collapseLanc_' + ${lancamento.cdLancamento}"
+							aria-expanded="false">
+						<span th:text="${lancamento.cdLancamento} + ' - ' + ${lancamento.dsLancamento}">
+							1 - Descrição do Lançamento
+						</span>
+						<span class="material-symbols-outlined chevron-icon" aria-hidden="true">expand_more</span>
+					</button>
+
+					<!-- Corpo Expansível com Metadados e Ações -->
+					<div class="collapse" th:id="'collapseLanc_' + ${lancamento.cdLancamento}">
+						<div class="lancamento-collapse-body">
+							<div class="meta-tags-row">
+								<span class="meta-chip" th:text="${lancamento.formaDePagamento.descricao}">Forma de Pagamento</span>
+								<span class="meta-chip" th:text="${lancamento.tipoLancamento.dsTipoLancamento}">Tipo</span>
+								<img th:if="${lancamento.cartao.cdCartao}!=null"
+									 alt="Cartão"
+									 class="cartao-detail-thumb"
+									 th:src="|/cartao/getimagem/${lancamento.cartao.cdCartao}|" />
+							</div>
+
+							<!-- Grade de Ações (Toque confortável no Mobile) -->
+							<div class="item-actions-grid">
+								<a th:if="${lancamento.snPago}=='Não'"
+								   href="/lancamento/pagar/"
+								   th:href="@{'/lancamento/pagar/' + ${lancamento.cdLancamento}}"
+								   class="action-tile-btn tile-emerald"
+								   title="Pagar Lançamento">
+									<span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+									<span>Pagar</span>
+								</a>
+
+								<a href="/lancamento/alterar/"
+								   th:href="@{'/lancamento/alterar/' + ${lancamento.cdLancamento}}"
+								   class="action-tile-btn tile-teal"
+								   title="Alterar Lançamento">
+									<span class="material-symbols-outlined" aria-hidden="true">edit</span>
+									<span>Alterar</span>
+								</a>
+
+								<a href="/lancamento/detalhe/"
+								   th:href="@{'/lancamento/detalhe/' + ${lancamento.cdLancamento}}"
+								   target="_blank"
+								   class="action-tile-btn tile-slate"
+								   title="Detalhes">
+									<span class="material-symbols-outlined" aria-hidden="true">description</span>
+									<span>Detalhes</span>
+								</a>
+
+								<a href="/lancamento/anexar"
+								   th:if="${lancamento.dsAnexo==null}"
+								   th:href="@{'/lancamento/anexar/' + ${lancamento.cdLancamento}}"
+								   class="action-tile-btn tile-slate"
+								   title="Anexar Comprovante">
+									<span class="material-symbols-outlined" aria-hidden="true">attach_file</span>
+									<span>Anexar</span>
+								</a>
+
+								<a href="/lancamento/anexo/"
+								   th:href="@{'/lancamento/anexo/' + ${lancamento.cdLancamento}}"
+								   th:if="${lancamento.dsAnexo!=null}"
+								   class="action-tile-btn tile-teal"
+								   th:alt="teste"
+								   target="_blank"
+								   title="Visualizar Anexo">
+									<span class="material-symbols-outlined" aria-hidden="true">attachment</span>
+									<span>Ver Anexo</span>
+								</a>
+
+								<a href="/lancamento/clonar"
+								   th:if="${lancamento.snPago}=='Não'"
+								   th:href="@{'/lancamento/clonar/' + ${lancamento.cdLancamento}}"
+								   class="action-tile-btn tile-slate"
+								   title="Clonar Lançamento">
+									<span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+									<span>Clonar</span>
+								</a>
+
+								<a th:if="${lancamento.snPago}=='Não'"
+								   href="/lancamento/transfetir/"
+								   th:href="@{'/lancamento/transferir/' + ${lancamento.cdLancamento}}"
+								   class="action-tile-btn tile-slate"
+								   title="Transferir Competência">
+									<span class="material-symbols-outlined" aria-hidden="true">call_missed_outgoing</span>
+									<span>Transferir</span>
+								</a>
+
+								<a href="/lancamento/detalhe/"
+								   th:href="@{'/lancamento/ajustar?pesquisa=' + ${lancamento.dsLancamento}}"
+								   target="_blank"
+								   class="action-tile-btn tile-amber"
+								   title="Ajustar / Pesquisar">
+									<span class="material-symbols-outlined" aria-hidden="true">autorenew</span>
+									<span>Ajustar</span>
+								</a>
+
+								<button type="button"
+										class="action-tile-btn tile-danger"
+										data-bs-toggle="modal"
+										th:attr="data-bs-target='#exampleModal_'+${lancamento.cdLancamento}"
+										title="Excluir Lançamento">
+									<span class="material-symbols-outlined" aria-hidden="true">delete</span>
+									<span>Excluir</span>
+								</button>
+							</div>
+						</div>
+					</div>
+
+				</li>
+			</ul>
+		</section>
+
+	</main>
+
+	<!-- Modais de Confirmação de Exclusão no nível raiz do body -->
+	<th:block th:each="lancamento : ${lancamentos}">
+		<div class="modal fade" th:id="'exampleModal_'+${lancamento.cdLancamento}" tabindex="-1"
+			 aria-labelledby="exampleModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content modal-content-sys">
+					<div class="modal-header" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+						<h1 class="modal-title fs-5"
+							style="font-weight: 700; color: #064e3b; display: flex; align-items: center; gap: 0.45rem;">
+							<span class="material-symbols-outlined" style="color: #dc2626;">warning</span>
+							Confirmação de Exclusão
+						</h1>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body" style="padding: 1.25rem; font-size: 0.95rem;">
+						<p style="margin: 0 0 0.5rem 0; color: #475569;">Deseja realmente excluir o lançamento abaixo?</p>
+						<div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 0.75rem 0.9rem; border-radius: 0.75rem; font-weight: 700;"
+							 th:text="${lancamento.cdLancamento} + ' - ' + ${lancamento.dsLancamento}">
+							Lançamento
+						</div>
+					</div>
+					<div class="modal-footer" style="background: #f8fafc; border-top: 1px solid #e2e8f0;">
+						<button type="button" class="btn btn-secondary" style="border-radius: 0.75rem; min-height: 42px;" data-bs-dismiss="modal">Cancelar</button>
+						<a href="/lancamento/excluir/"
+						   th:href="@{'/lancamento/excluir/' + ${lancamento.cdLancamento}}"
+						   class="btn btn-danger"
+						   style="border-radius: 0.75rem; min-height: 42px; display: inline-flex; align-items: center;">Confirmar</a>
+					</div>
+				</div>
+			</div>
 		</div>
+	</th:block>
+
+	<!-- Botão Flutuante (FAB) Nativo -->
+	<div class="fab-container" id="fabContainer">
+		<ul class="fab-menu">
+			<li>
+				<a href="/" class="fab-item-link">
+					<span>Home</span>
+					<span class="fab-dot" style="background: #64748b;"><span class="material-symbols-outlined" style="font-size: 16px;">home</span></span>
+				</a>
+			</li>
+			<li>
+				<a href="/lancamento/cadastro" class="fab-item-link">
+					<span>Novo Lançamento</span>
+					<span class="fab-dot" style="background: #0d9488;"><span class="material-symbols-outlined" style="font-size: 16px;">add</span></span>
+				</a>
+			</li>
+			<li>
+				<a href="/chaves/alterar/FIXA_LANCAMENTO/T" class="fab-item-link">
+					<span>Todos</span>
+					<span class="fab-dot" style="background: #059669;"><span class="material-symbols-outlined" style="font-size: 16px;">autorenew</span></span>
+				</a>
+			</li>
+			<li>
+				<a href="/chaves/alterar/FIXA_LANCAMENTO/C" class="fab-item-link">
+					<span>Crédito</span>
+					<span class="fab-dot" style="background: #2563eb;"><span class="material-symbols-outlined" style="font-size: 16px;">credit_card</span></span>
+				</a>
+			</li>
+			<li>
+				<a href="/chaves/alterar/FIXA_LANCAMENTO/DI" class="fab-item-link">
+					<span>Dinheiro</span>
+					<span class="fab-dot" style="background: #d97706;"><span class="material-symbols-outlined" style="font-size: 16px;">account_balance_wallet</span></span>
+				</a>
+			</li>
+			<li>
+				<a href="/chaves/alterar/FIXA_LANCAMENTO/D" class="fab-item-link">
+					<span>Débito</span>
+					<span class="fab-dot" style="background: #0284c7;"><span class="material-symbols-outlined" style="font-size: 16px;">attach_money</span></span>
+				</a>
+			</li>
+			<li>
+				<a href="/abastecimento/registrar" class="fab-item-link">
+					<span>Abastecimento</span>
+					<span class="fab-dot" style="background: #16a34a;"><span class="material-symbols-outlined" style="font-size: 16px;">local_gas_station</span></span>
+				</a>
+			</li>
+		</ul>
+
+		<button type="button" class="fab-trigger-btn" id="fabTriggerBtn" aria-label="Menu rápido">
+			<span class="material-symbols-outlined" style="font-size: 26px;">reorder</span>
+		</button>
 	</div>
-	<!-- Paginação -->
-	<script src="//code.jquery.com/jquery-3.2.1.min.js"></script>
+
+	<!-- DataTables JS -->
 	<script src="//cdn.datatables.net/1.10.15/js/jquery.dataTables.min.js"></script>
-	
 	<script>
-		$(document)
-				.ready(
-						function() {
-							$('#lancamentos').DataTable(
-											{
-												responsive: true,	
-												language : {	url : '//cdn.datatables.net/plug-ins/1.13.4/i18n/pt-BR.json'												}
-												
-											});
-						});
+		$(document).ready(function () {
+			if ($('#lancamentos').length) {
+				$('#lancamentos').DataTable({
+					responsive: true,
+					language: { url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/pt-BR.json' }
+				});
+			}
+		});
 	</script>
-	
-	<!-- Script necessário para o funcionamento da NavBar-->
-	<script
-		src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
-		integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p"
-		crossorigin="anonymous"></script>
-	<!-- Necessário para execição dos ícones feather-->
+
+	<!-- Ícones Feather (compatibilidade) -->
 	<script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
 	<script>
-		feather.replace()
+		if (typeof feather !== 'undefined') {
+			feather.replace();
+		}
 	</script>
 
-      <!--JavaScript at end of body for optimized loading-->
-      <script type="text/javascript" src="materialize/js/materialize.min.js"></script>
-      <script type="text/javascript">
+	<!-- Interações Nativas (FAB + Pesquisa Rápida na Tela) -->
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			const fabContainer = document.getElementById('fabContainer');
+			const fabTriggerBtn = document.getElementById('fabTriggerBtn');
 
-      document.addEventListener('DOMContentLoaded', function() {
-        var elems = document.querySelectorAll('.fixed-action-btn');
-        var instances = M.FloatingActionButton.init(elems, options);
-      });
+			if (fabContainer && fabTriggerBtn) {
+				fabTriggerBtn.addEventListener('click', function () {
+					fabContainer.classList.toggle('open');
+				});
+			}
 
-      // Or with jQuery
-      $(document).ready(function(){
-        $('.fixed-action-btn').floatingActionButton();
-      });
-      </script>
-      <!-- TEste -->
-      <script type="text/javascript">
-      $(document).ready(function(){
-        $('.collapsible').collapsible();
-      });
-      </script>
+			const inputFiltroRapido = document.getElementById('filtroRapidoLancamentos');
+			const itensLancamento = [...document.querySelectorAll('#listaLancamentos > li.lancamento-item')];
+			if (inputFiltroRapido) {
+				inputFiltroRapido.addEventListener('input', function () {
+					const termo = inputFiltroRapido.value.trim().toLowerCase();
+					itensLancamento.forEach(function (item) {
+						item.style.display = item.textContent.toLowerCase().includes(termo) ? '' : 'none';
+					});
+				});
+			}
+		});
+	</script>
 </body>
 </html>
