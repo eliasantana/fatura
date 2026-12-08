@@ -1,209 +1,742 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-  <head th:replace="~{fragmento :: head('SysFatura') }">
-<meta charset="UTF-8">
-<title>Insert title here</title>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragmento :: head('SysFatura') }">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Detalhe da Meta</title>
 </head>
-<body>
+
+<body class="sysfatura-body">
+	<style type="text/css">
+		body.sysfatura-body,
+		body.sysfatura-body * {
+			box-sizing: border-box;
+		}
+
+		body.sysfatura-body {
+			min-height: 100dvh;
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			background-color: var(--sys-bg-pagina, #f1f5f9);
+			background-image:
+				radial-gradient(circle at top right, rgba(13, 148, 136, 0.14), transparent 46%),
+				radial-gradient(circle at bottom left, rgba(6, 78, 59, 0.10), transparent 46%);
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			color: var(--sys-texto-principal, #0f172a);
+		}
+
+		.nav-wrapper {
+			width: 100%;
+			position: relative;
+			z-index: 20;
+		}
+
+		.sys-main {
+			flex: 1;
+			width: 100%;
+			max-width: 1200px;
+			margin: 0 auto;
+			padding: 1.25rem 0.9rem 2.75rem;
+		}
+
+		@media (min-width: 768px) {
+			.sys-main {
+				padding: 2rem 1.5rem 3rem;
+			}
+		}
+
+		/* Cabeçalho Hero + Dados da Conta + QR Code */
+		.hero-surface {
+			background: #ffffff;
+			border-radius: 1.35rem;
+			padding: 1.4rem 1.15rem;
+			box-shadow: 0 16px 38px rgba(6, 78, 59, 0.09);
+			border: 1px solid rgba(13, 148, 136, 0.18);
+			margin-bottom: 1.35rem;
+		}
+
+		@media (min-width: 768px) {
+			.hero-surface {
+				padding: 1.75rem 1.9rem;
+			}
+		}
+
+		.hero-top-row {
+			display: flex;
+			flex-direction: column;
+			gap: 1.15rem;
+			padding-bottom: 1.25rem;
+			border-bottom: 1px solid #e2e8f0;
+		}
+
+		@media (min-width: 768px) {
+			.hero-top-row {
+				flex-direction: row;
+				align-items: center;
+				justify-content: space-between;
+			}
+		}
+
+		.hero-left {
+			display: flex;
+			align-items: center;
+			gap: 0.95rem;
+		}
+
+		.hero-icon-badge {
+			width: 58px;
+			height: 58px;
+			min-width: 58px;
+			border-radius: 1rem;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			color: #ffffff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.25);
+		}
+
+		.card-kicker {
+			display: block;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: #0d9488;
+		}
+
+		.page-title-sys {
+			font-size: 1.45rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0.12rem 0 0 0;
+			line-height: 1.2;
+		}
+
+		.page-subtitle-sys {
+			font-size: 0.88rem;
+			font-weight: 600;
+			color: #475569;
+			margin: 0.22rem 0 0 0;
+		}
+
+		.hero-actions {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 0.65rem;
+		}
+
+		@media (min-width: 576px) {
+			.hero-actions {
+				grid-template-columns: auto auto;
+			}
+		}
+
+		.btn-sys {
+			min-height: 48px;
+			border-radius: 0.85rem;
+			font-size: 0.92rem;
+			font-weight: 600;
+			padding: 0.65rem 1.2rem;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.45rem;
+			text-decoration: none;
+			cursor: pointer;
+			transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+		}
+
+		.btn-sys:active {
+			transform: scale(0.98);
+		}
+
+		.btn-sys-back {
+			background-color: #ecfdf5;
+			border: 1.5px solid #a7f3d0;
+			color: #065f46;
+		}
+
+		.btn-sys-back:hover {
+			background-color: #d1fae5;
+			border-color: #6ee7b7;
+			color: #043927;
+		}
+
+		.btn-sys-warning {
+			background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+			border: 1.5px solid #d97706;
+			color: #ffffff;
+			box-shadow: 0 8px 18px rgba(217, 119, 6, 0.24);
+		}
+
+		.btn-sys-warning:hover {
+			background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
+			color: #ffffff;
+		}
+
+		/* Faixa da Conta Bancária e QR Code */
+		.account-qr-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 1.15rem;
+			padding-top: 1.25rem;
+			align-items: center;
+		}
+
+		@media (min-width: 768px) {
+			.account-qr-grid {
+				grid-template-columns: 1fr auto;
+			}
+		}
+
+		.account-summary-box {
+			background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+			border: 1px solid #a7f3d0;
+			border-radius: 1rem;
+			padding: 1.15rem 1.25rem;
+		}
+
+		.account-summary-label {
+			display: flex;
+			align-items: center;
+			gap: 0.4rem;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+			color: #0d9488;
+			margin-bottom: 0.35rem;
+		}
+
+		.account-summary-text {
+			margin: 0;
+			font-size: 1.25rem;
+			font-weight: 800;
+			color: #064e3b;
+			font-variant-numeric: tabular-nums;
+			line-height: 1.35;
+			word-break: break-word;
+		}
+
+		@media (min-width: 768px) {
+			.account-summary-text {
+				font-size: 1.55rem;
+			}
+		}
+
+		.qr-box-sys {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			background: #ffffff;
+			border: 1.5px solid #e2e8f0;
+			border-radius: 1rem;
+			padding: 0.65rem;
+			box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+		}
+
+		.qr-box-sys img {
+			display: block;
+			max-width: 124px;
+			height: auto;
+			border-radius: 0.5rem;
+		}
+
+		/* Cartão do Gráfico Highcharts */
+		.chart-surface-sys {
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 1.35rem;
+			padding: 1.35rem 1.1rem;
+			box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+			margin-bottom: 1.35rem;
+		}
+
+		@media (min-width: 576px) {
+			.chart-surface-sys {
+				padding: 1.65rem 1.75rem;
+			}
+		}
+
+		.section-header-label {
+			display: flex;
+			align-items: center;
+			gap: 0.45rem;
+			font-size: 0.75rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			color: #0d9488;
+			padding-bottom: 0.75rem;
+			margin-bottom: 1rem;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		.section-header-label.label-amber {
+			color: #b45309;
+		}
+
+		.highcharts-figure {
+			margin: 0;
+			width: 100%;
+		}
+
+		#meta {
+			width: 100%;
+			min-height: 290px;
+		}
+
+		/* Grid de Tabelas: A Pagar e Parcelas Pagas */
+		.tables-stack {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 1.35rem;
+		}
+
+		.table-surface-sys {
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 1.35rem;
+			padding: 1.3rem 1.1rem 1.5rem;
+			box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+		}
+
+		@media (min-width: 576px) {
+			.table-surface-sys {
+				padding: 1.6rem 1.75rem;
+			}
+		}
+
+		.table-heading-sys {
+			font-size: 1.18rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0 0 0.85rem 0;
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.sys-table {
+			width: 100% !important;
+			margin-bottom: 0;
+			border-collapse: separate;
+			border-spacing: 0;
+		}
+
+		.sys-table thead:first-of-type th {
+			background-color: #f8fafc;
+			color: #064e3b;
+			font-size: 0.75rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			padding: 0.85rem 0.75rem;
+			border-top: 1px solid #e2e8f0;
+			border-bottom: 2px solid #cbd5e1;
+			white-space: nowrap;
+		}
+
+		.sys-table tbody td {
+			padding: 0.85rem 0.75rem;
+			font-size: 0.9rem;
+			color: #0f172a;
+			vertical-align: middle;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		.sys-table tbody td:nth-child(1) {
+			font-weight: 700;
+			color: #475569;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.sys-table tbody td:nth-child(2) {
+			font-weight: 600;
+		}
+
+		.sys-table tbody td:nth-child(3) {
+			font-variant-numeric: tabular-nums;
+			color: #475569;
+		}
+
+		.sys-table tbody td:nth-child(4) {
+			font-weight: 800;
+			color: #064e3b;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+		}
+
+		.sys-table tbody tr:hover {
+			background-color: #f0fdf4 !important;
+		}
+
+		/* Linha de Total da Tabela */
+		.sys-table thead:last-of-type th {
+			background-color: #ecfdf5;
+			border-top: 2px solid #a7f3d0;
+			border-bottom: 1px solid #a7f3d0;
+			padding: 0.85rem 0.75rem;
+			white-space: nowrap;
+		}
+
+		.sys-table thead:last-of-type h4 {
+			margin: 0;
+			font-size: 1rem;
+			font-weight: 800;
+			font-variant-numeric: tabular-nums;
+			color: #064e3b !important;
+		}
+
+		.btn-creditar-sys {
+			min-height: 40px;
+			padding: 0.4rem 0.85rem;
+			border-radius: 0.7rem;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border: 1.5px solid #0d9488;
+			color: #ffffff;
+			font-size: 0.82rem;
+			font-weight: 700;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.35rem;
+			text-decoration: none;
+			box-shadow: 0 4px 12px rgba(13, 148, 136, 0.22);
+			transition: transform 0.14s ease, background-color 0.15s ease;
+		}
+
+		.btn-creditar-sys:hover {
+			background: linear-gradient(135deg, #043927 0%, #0f766e 100%);
+			color: #ffffff;
+		}
+
+		.btn-creditar-sys:active {
+			transform: scale(0.96);
+		}
+
+		.badge-creditado {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.3rem;
+			background-color: #ecfdf5;
+			border: 1px solid #a7f3d0;
+			color: #065f46;
+			font-size: 0.78rem;
+			font-weight: 700;
+			padding: 0.32rem 0.75rem;
+			border-radius: 999px;
+		}
+
+		/* Modal na raiz do body */
+		#exampleModal {
+			z-index: 2050 !important;
+		}
+
+		.modal-backdrop {
+			z-index: 2040 !important;
+		}
+
+		.modal-content-sys {
+			border-radius: 1.25rem;
+			border: 1px solid #e2e8f0;
+			background-color: #ffffff;
+			box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+			overflow: hidden;
+		}
+	</style>
+
 	<!-- Nav Bar -->
-    <nav th:replace="~{navfragment:: nav }"></nav>
-	<div class="container mt-2">
-		<div class="card">
-		  <div class="card-header">
-		    Detalhe da Meta x
-		  </div>
-		  <div class="card-body">
-		    <h5 class="card-title" th:text=" 'Código: ' + ${cdmeta}"></h5>
-		    <p class="card-text" th:text="'Meta: '+${nome_meta}"></p>
-		    <p th:text=" 'Conta: ' + ${conta.nrConta} + ' Agência: ' + ${conta.nrAgencia}+ ' Saldo: ' + ${conta.saldo}" style="font-size:30px;"></p>
-		    <div align="left"><img th:src="|/conta/qrcode/${conta.cdConta}|"/></div>
-		    <a href="/meta/listar" class="btn btn-success mb-2" > Voltar</a>
-		    <!-- Modal de Confirmação -->
-		    	<!-- Button trigger modal -->
-				<button type="button" class="btn btn-warning mb-2" data-bs-toggle="modal" data-bs-target="#exampleModal">
-				  <span data-feather="dollar-sign"></span> Recalcular Meta
-				</button>
-						<!-- Modal -->
-						<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-						  <div class="modal-dialog modal-dialog-centered">
-						    <div class="modal-content">
-						      <div class="modal-header">
-						        <h5 class="modal-title" id="exampleModalLabel">Recalcular Meta</h5>
-						        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-						      </div>
-						      <div class="modal-body">
-						        Deseja realmente reacalcular a meta  [<span th:text="${nome_meta}"></span>] ?
-						      </div>
-						      <div class="modal-footer">
-						        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-						        <a href="/itmeta/regerar/" th:href="@{'/itmeta/regerar/'+${cdmeta}}" class="btn btn-danger">Recalcular</a>
-						      </div>
-						    </div>
-						  </div>
-						</div>
-					    <!-- Fim do Modal de Confirmação -->
-		    <!-- Gráfico de Metas -->
-		    
-	         <figure class="highcharts-figure">
-			    <div id="meta" style="width: 100%;"></div>
-			    <p class="highcharts-description"></p>
+	<header class="nav-wrapper">
+		<nav th:replace="~{navfragment:: nav }"></nav>
+	</header>
+
+	<main class="sys-main">
+
+		<!-- Cabeçalho Hero & Conta Vinculada -->
+		<section class="hero-surface" aria-labelledby="titulo-detalhe-meta">
+			<div class="hero-top-row">
+				<div class="hero-left">
+					<div class="hero-icon-badge" aria-hidden="true">
+						<span class="material-symbols-outlined" style="font-size: 30px;">insights</span>
+					</div>
+					<div>
+						<span class="card-kicker">Detalhe da Meta</span>
+						<h1 id="titulo-detalhe-meta" class="page-title-sys" th:text="'Código: ' + ${cdmeta}">Código</h1>
+						<p class="page-subtitle-sys" th:text="'Meta: ' + ${nome_meta}">Meta</p>
+					</div>
+				</div>
+
+				<div class="hero-actions">
+					<a href="/meta/listar" class="btn-sys btn-sys-back">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 20px;">arrow_back</span>
+						<span>Voltar</span>
+					</a>
+
+					<button type="button" class="btn-sys btn-sys-warning" data-bs-toggle="modal" data-bs-target="#exampleModal">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 20px;">autorenew</span>
+						<span>Recalcular Meta</span>
+					</button>
+				</div>
+			</div>
+
+			<div class="account-qr-grid">
+				<div class="account-summary-box">
+					<span class="account-summary-label">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px;">account_balance</span>
+						<span>Conta Vinculada e Saldo Atual</span>
+					</span>
+					<p class="account-summary-text"
+					   th:text="'Conta: ' + ${conta.nrConta} + ' Agência: ' + ${conta.nrAgencia} + ' Saldo: ' + ${conta.saldo}">
+						Conta / Agência / Saldo
+					</p>
+				</div>
+
+				<div class="qr-box-sys">
+					<img th:src="|/conta/qrcode/${conta.cdConta}|" alt="QR Code da Conta" />
+				</div>
+			</div>
+		</section>
+
+		<!-- Gráfico de Evolução da Meta (Highcharts) -->
+		<section class="chart-surface-sys" aria-label="Progresso da Meta">
+			<div class="section-header-label">
+				<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">donut_large</span>
+				<span>Percentual de Evolução</span>
+			</div>
+
+			<figure class="highcharts-figure">
+				<div id="meta" style="width: 100%;"></div>
+				<p class="highcharts-description"></p>
 			</figure>
-			<h3>A pagar</h3>
-		    <table class="table table-striped table-hover" id="itmeta">
-		    	<thead>
-			    	<tr>
-			    		<th scope="col">Código</th>
-			    		<th scope="col">Descrição</th>
-			    		<th scope="col">Semana</th>
-			    		<th scope="col">Valor</th>
-			    		<th scope="col">Acões</th>
-			    	<tr/>
-		    	</thead>
-		    	<tbody>
-		    	<tr th:each="itmeta : ${itens}">
-		    		<td th:text="${itmeta.cdItMeta}"> </td>
-		    		<td th:text="${itmeta.descricao}"> x </td>
-		    		<td th:text="${itmeta.nrSemana}"> x </td>
-		    		<td th:text="${itmeta.vlrSemana}"> x </td>
-		    		<td> <a href="@{'/itmeta/credita/'}" th:href="@{'/itmeta/credita/'+${cdmeta}+ '/'+ ${itmeta.cdItMeta}}" class="btn btn-success" data-bs-toggle="tooltip" data-bs-placement="top" title="Creditar">
-		    				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-wallet2" viewBox="0 0 16 16">
-					  <path d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.432-1.499L12.136.326zM5.562 3H13V1.78a.5.5 0 0 0-.621-.484L5.562 3zM1.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-13z"/>
-					</svg>
-		    		</a></td>
-		    		</tr>
-		    	</tbody>
-		    		<thead>
-			    	<tr>
-			    		<th scope="col"></th>
-			    		<th scope="col"></th>
-			    		<th scope="col"><h4 style="color: blue">Total</h4></th>
-			    		<th scope="col"><h4 th:text="${#numbers.formatDecimal(#aggregates.sum(itens.![vlrSemana]),1,2,'COMMA')}" style="color: blue"></h4></th>
-			    		<th scope="col"></th>
-			    	<tr/>
-		    	</thead>
-		    </table>
-		    <!-- Itens créditados -->
-		    <h3>Parcelas Pagas</h3>
-		    <table class="table table-striped table-hover" id="itmetacreditado">
-		    	<thead>
-			    	<tr>
-			    		<th scope="col">Código</th>
-			    		<th scope="col">Descrição</th>
-			    		<th scope="col">Semana</th>
-			    		<th scope="col">Valor</th>
-			    		<th scope="col">Acões</th>
-			    	<tr/>
-		    	</thead>
-		    	<tbody>
-		    	<tr th:each="c  :  ${creditados}">
-		    		<td th:text="${c.cdItMeta}"> </td>
-		    		<td th:text="${c.descricao}"> x </td>
-		    		<td th:text="${c.nrSemana}"> x </td>
-		    		<td th:text="${c.vlrSemana}"> x </td>
-		    		<td th:if="${c.snCreditado}=='S'" th:text="Creditado"></td>
-		    		</tr>
-		    	</tbody>
-		    	<thead>
-			    	<tr>
-			    		<th scope="col"></th>
-			    		<th scope="col"></th>
-			    		<th scope="col"><h4 style="color: blue">Total</h4></th>
-			    		<th scope="col"><h4 th:text="${#numbers.formatDecimal(#aggregates.sum(creditados.![vlrSemana]),1,2,'COMMA')}" style="color: blue"></h4></th>
-			    		<th scope="col"></th>
-			    	<tr/>
-		    	</thead>
-		    </table>
-		    
-		  </div>
+		</section>
+
+		<!-- Tabelas de Parcelas: A Pagar e Parcelas Pagas -->
+		<div class="tables-stack">
+
+			<!-- Tabela 1: A Pagar -->
+			<section class="table-surface-sys" aria-labelledby="titulo-a-pagar">
+				<div class="section-header-label label-amber">
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">schedule</span>
+					<span>Parcelas Pendentes</span>
+				</div>
+				<h2 id="titulo-a-pagar" class="table-heading-sys">A pagar</h2>
+
+				<div class="table-responsive">
+					<table class="table table-striped table-hover sys-table" id="itmeta">
+						<thead>
+							<tr>
+								<th scope="col">Código</th>
+								<th scope="col">Descrição</th>
+								<th scope="col">Semana</th>
+								<th scope="col">Valor</th>
+								<th scope="col">Acões</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="itmeta : ${itens}">
+								<td th:text="${itmeta.cdItMeta}"></td>
+								<td th:text="${itmeta.descricao}">x</td>
+								<td th:text="${itmeta.nrSemana}">x</td>
+								<td th:text="${itmeta.vlrSemana}">x</td>
+								<td>
+									<a href="@{'/itmeta/credita/'}"
+									   th:href="@{'/itmeta/credita/' + ${cdmeta} + '/' + ${itmeta.cdItMeta}}"
+									   class="btn-creditar-sys"
+									   data-bs-toggle="tooltip"
+									   data-bs-placement="top"
+									   title="Creditar">
+										<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">account_balance_wallet</span>
+										<span>Creditar</span>
+									</a>
+								</td>
+							</tr>
+						</tbody>
+						<thead>
+							<tr>
+								<th scope="col"></th>
+								<th scope="col"></th>
+								<th scope="col"><h4>Total</h4></th>
+								<th scope="col"><h4 th:text="${#numbers.formatDecimal(#aggregates.sum(itens.![vlrSemana]),1,2,'COMMA')}"></h4></th>
+								<th scope="col"></th>
+							</tr>
+						</thead>
+					</table>
+				</div>
+			</section>
+
+			<!-- Tabela 2: Parcelas Pagas -->
+			<section class="table-surface-sys" aria-labelledby="titulo-parcelas-pagas">
+				<div class="section-header-label">
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">task_alt</span>
+					<span>Histórico Quitado</span>
+				</div>
+				<h2 id="titulo-parcelas-pagas" class="table-heading-sys">Parcelas Pagas</h2>
+
+				<div class="table-responsive">
+					<table class="table table-striped table-hover sys-table" id="itmetacreditado">
+						<thead>
+							<tr>
+								<th scope="col">Código</th>
+								<th scope="col">Descrição</th>
+								<th scope="col">Semana</th>
+								<th scope="col">Valor</th>
+								<th scope="col">Acões</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="c : ${creditados}">
+								<td th:text="${c.cdItMeta}"></td>
+								<td th:text="${c.descricao}">x</td>
+								<td th:text="${c.nrSemana}">x</td>
+								<td th:text="${c.vlrSemana}">x</td>
+								<td>
+									<span class="badge-creditado" th:if="${c.snCreditado}=='S'">
+										<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 15px;">check_circle</span>
+										<span th:text="Creditado">Creditado</span>
+									</span>
+								</td>
+							</tr>
+						</tbody>
+						<thead>
+							<tr>
+								<th scope="col"></th>
+								<th scope="col"></th>
+								<th scope="col"><h4>Total</h4></th>
+								<th scope="col"><h4 th:text="${#numbers.formatDecimal(#aggregates.sum(creditados.![vlrSemana]),1,2,'COMMA')}"></h4></th>
+								<th scope="col"></th>
+							</tr>
+						</thead>
+					</table>
+				</div>
+			</section>
+
+		</div>
+
+	</main>
+
+	<!-- Modal de Confirmação posicionada estritamente na raiz do body -->
+	<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content modal-content-sys">
+				<div class="modal-header" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+					<h5 class="modal-title" id="exampleModalLabel"
+						style="font-weight: 700; color: #064e3b; display: flex; align-items: center; gap: 0.45rem;">
+						<span class="material-symbols-outlined" style="color: #d97706;">autorenew</span>
+						<span>Recalcular Meta</span>
+					</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body" style="padding: 1.3rem 1.25rem; font-size: 0.95rem; color: #0f172a;">
+					Deseja realmente reacalcular a meta [<strong th:text="${nome_meta}" style="color: #064e3b;"></strong>] ?
+				</div>
+				<div class="modal-footer" style="background: #f8fafc; border-top: 1px solid #e2e8f0;">
+					<button type="button"
+							class="btn btn-secondary"
+							style="border-radius: 0.8rem; min-height: 44px; font-weight: 600;"
+							data-bs-dismiss="modal">
+						Cancelar
+					</button>
+					<a href="/itmeta/regerar/"
+					   th:href="@{'/itmeta/regerar/' + ${cdmeta}}"
+					   class="btn btn-danger"
+					   style="border-radius: 0.8rem; min-height: 44px; font-weight: 600; display: inline-flex; align-items: center;">
+						Recalcular
+					</a>
+				</div>
+			</div>
 		</div>
 	</div>
-	
-	<!-- Bootstrap core JavaScript
-    ================================================== -->
-    <!-- Placed at the end of the document so the pages load faster -->
-    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
-    <script>window.jQuery || document.write('<script src="../../assets/js/vendor/jquery-slim.min.js"><\/script>')</script>
-    <script src="../../assets/js/vendor/popper.min.js"></script>
-    <script src="../../dist/js/bootstrap.min.js"></script>
-    <!-- Jquery Data Tables-->
-    <script src="hhttps://cdnjs.com/libraries/jquery.mask"></script>
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/bs4/dt-1.10.24/datatables.min.css"/>
-    <script type="text/javascript" src="https://cdn.datatables.net/v/bs4/dt-1.10.24/datatables.min.js"></script>
+	<!-- Fim do Modal de Confirmação -->
 
-    <!-- Icons -->
-    <script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
-    <script>
-      feather.replace()
-    </script>
-	<!--  labels: labels:["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Dez"]-->
-     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
-	
+	<!-- Icons & Bootstrap Tooltips (jQuery, Highcharts e Bootstrap 5 já carregados no fragmento.html) -->
+	<script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
+	<script>
+		if (typeof feather !== 'undefined') {
+			feather.replace();
+		}
+
+		document.addEventListener('DOMContentLoaded', function () {
+			var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+			tooltipTriggerList.map(function (tooltipTriggerEl) {
+				return new bootstrap.Tooltip(tooltipTriggerEl);
+			});
+		});
+	</script>
+
 	<!-- Gráfico de Metas -->
 	<script th:inline="javascript">
-		
-		var  series=[[${andamento}]];
-		var  descricao=[[${descricao}]];
-		var  tituloGrafico=[[${titulo}]];
-		var  series2=[[${restante}]];
-		var  rounded = Math.round((series + Number.EPSILON) * 100) / 100; //arredondamento
-		Highcharts.chart('meta', {
-		    chart: {
-		        plotBackgroundColor: null,
-		        plotBorderWidth: 0,
-		        plotShadow: false
-		    },
-		    title: {
-		        text: rounded + '%',
-		        align: 'center',
-		        verticalAlign: 'middle',
-		        y: 60
-		    },
-		    tooltip: {
-		        pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>'
-		    },
-		    accessibility: {
-		        point: {
-		            valueSuffix: '%'
-		        }
-		    },
-		    plotOptions: {
-		        pie: {
-		            dataLabels: {
-		                enabled: true,
-		                distance: -50,
-		                style: {
-		                    fontWeight: 'bold',
-		                    color: 'white'
-		                }
-		            },
-		            startAngle: -90,
-		            endAngle: 90,
-		            center: ['50%', '75%'],
-		            size: '110%'
-		        }
-		    },
-		    series: [{
-		        type: 'pie',
-		        name: 'Metas',
-		        innerSize: '50%',
-		        data: [
-		            ["Andamento", series],
-		            
-		            
-		            {
-		                name: descricao,
-		                y:series2,
-		                dataLabels: {
-		                    enabled: false
-		                }
-		            }
-		        ]
-		    }]
-		});
+		var series = [[${andamento}]];
+		var descricao = [[${descricao}]];
+		var tituloGrafico = [[${titulo}]];
+		var series2 = [[${restante}]];
+		var rounded = Math.round((series + Number.EPSILON) * 100) / 100;
 
-</script>
-	
-	
-	<!-- Fim do Gráfico de MEta -->
+		Highcharts.chart('meta', {
+			chart: {
+				plotBackgroundColor: null,
+				plotBorderWidth: 0,
+				plotShadow: false,
+				backgroundColor: 'transparent'
+			},
+			colors: ['#0d9488', '#e2e8f0'],
+			title: {
+				text: rounded + '%',
+				align: 'center',
+				verticalAlign: 'middle',
+				y: 60,
+				style: {
+					fontSize: '26px',
+					fontWeight: '800',
+					color: '#064e3b'
+				}
+			},
+			tooltip: {
+				pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>'
+			},
+			accessibility: {
+				point: {
+					valueSuffix: '%'
+				}
+			},
+			plotOptions: {
+				pie: {
+					dataLabels: {
+						enabled: true,
+						distance: -50,
+						style: {
+							fontWeight: 'bold',
+							color: 'white',
+							textOutline: 'none'
+						}
+					},
+					startAngle: -90,
+					endAngle: 90,
+					center: ['50%', '75%'],
+					size: '110%'
+				}
+			},
+			series: [{
+				type: 'pie',
+				name: 'Metas',
+				innerSize: '50%',
+				data: [
+					["Andamento", series],
+					{
+						name: descricao,
+						y: series2,
+						dataLabels: {
+							enabled: false
+						}
+					}
+				]
+			}]
+		});
+	</script>
+	<!-- Fim do Gráfico de Meta -->
 </body>
 </html>

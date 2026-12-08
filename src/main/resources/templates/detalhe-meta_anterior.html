@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragmento :: head('SysFatura') }">
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+	<!-- Nav Bar -->
+    <nav th:replace="~{navfragment:: nav }"></nav>
+	<div class="container mt-2">
+		<div class="card">
+		  <div class="card-header">
+		    Detalhe da Meta x
+		  </div>
+		  <div class="card-body">
+		    <h5 class="card-title" th:text=" 'Código: ' + ${cdmeta}"></h5>
+		    <p class="card-text" th:text="'Meta: '+${nome_meta}"></p>
+		    <p th:text=" 'Conta: ' + ${conta.nrConta} + ' Agência: ' + ${conta.nrAgencia}+ ' Saldo: ' + ${conta.saldo}" style="font-size:30px;"></p>
+		    <div align="left"><img th:src="|/conta/qrcode/${conta.cdConta}|"/></div>
+		    <a href="/meta/listar" class="btn btn-success mb-2" > Voltar</a>
+		    <!-- Modal de Confirmação -->
+		    	<!-- Button trigger modal -->
+				<button type="button" class="btn btn-warning mb-2" data-bs-toggle="modal" data-bs-target="#exampleModal">
+				  <span data-feather="dollar-sign"></span> Recalcular Meta
+				</button>
+						<!-- Modal -->
+						<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+						  <div class="modal-dialog modal-dialog-centered">
+						    <div class="modal-content">
+						      <div class="modal-header">
+						        <h5 class="modal-title" id="exampleModalLabel">Recalcular Meta</h5>
+						        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+						      </div>
+						      <div class="modal-body">
+						        Deseja realmente reacalcular a meta  [<span th:text="${nome_meta}"></span>] ?
+						      </div>
+						      <div class="modal-footer">
+						        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+						        <a href="/itmeta/regerar/" th:href="@{'/itmeta/regerar/'+${cdmeta}}" class="btn btn-danger">Recalcular</a>
+						      </div>
+						    </div>
+						  </div>
+						</div>
+					    <!-- Fim do Modal de Confirmação -->
+		    <!-- Gráfico de Metas -->
+		    
+	         <figure class="highcharts-figure">
+			    <div id="meta" style="width: 100%;"></div>
+			    <p class="highcharts-description"></p>
+			</figure>
+			<h3>A pagar</h3>
+		    <table class="table table-striped table-hover" id="itmeta">
+		    	<thead>
+			    	<tr>
+			    		<th scope="col">Código</th>
+			    		<th scope="col">Descrição</th>
+			    		<th scope="col">Semana</th>
+			    		<th scope="col">Valor</th>
+			    		<th scope="col">Acões</th>
+			    	<tr/>
+		    	</thead>
+		    	<tbody>
+		    	<tr th:each="itmeta : ${itens}">
+		    		<td th:text="${itmeta.cdItMeta}"> </td>
+		    		<td th:text="${itmeta.descricao}"> x </td>
+		    		<td th:text="${itmeta.nrSemana}"> x </td>
+		    		<td th:text="${itmeta.vlrSemana}"> x </td>
+		    		<td> <a href="@{'/itmeta/credita/'}" th:href="@{'/itmeta/credita/'+${cdmeta}+ '/'+ ${itmeta.cdItMeta}}" class="btn btn-success" data-bs-toggle="tooltip" data-bs-placement="top" title="Creditar">
+		    				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-wallet2" viewBox="0 0 16 16">
+					  <path d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.432-1.499L12.136.326zM5.562 3H13V1.78a.5.5 0 0 0-.621-.484L5.562 3zM1.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-13z"/>
+					</svg>
+		    		</a></td>
+		    		</tr>
+		    	</tbody>
+		    		<thead>
+			    	<tr>
+			    		<th scope="col"></th>
+			    		<th scope="col"></th>
+			    		<th scope="col"><h4 style="color: blue">Total</h4></th>
+			    		<th scope="col"><h4 th:text="${#numbers.formatDecimal(#aggregates.sum(itens.![vlrSemana]),1,2,'COMMA')}" style="color: blue"></h4></th>
+			    		<th scope="col"></th>
+			    	<tr/>
+		    	</thead>
+		    </table>
+		    <!-- Itens créditados -->
+		    <h3>Parcelas Pagas</h3>
+		    <table class="table table-striped table-hover" id="itmetacreditado">
+		    	<thead>
+			    	<tr>
+			    		<th scope="col">Código</th>
+			    		<th scope="col">Descrição</th>
+			    		<th scope="col">Semana</th>
+			    		<th scope="col">Valor</th>
+			    		<th scope="col">Acões</th>
+			    	<tr/>
+		    	</thead>
+		    	<tbody>
+		    	<tr th:each="c  :  ${creditados}">
+		    		<td th:text="${c.cdItMeta}"> </td>
+		    		<td th:text="${c.descricao}"> x </td>
+		    		<td th:text="${c.nrSemana}"> x </td>
+		    		<td th:text="${c.vlrSemana}"> x </td>
+		    		<td th:if="${c.snCreditado}=='S'" th:text="Creditado"></td>
+		    		</tr>
+		    	</tbody>
+		    	<thead>
+			    	<tr>
+			    		<th scope="col"></th>
+			    		<th scope="col"></th>
+			    		<th scope="col"><h4 style="color: blue">Total</h4></th>
+			    		<th scope="col"><h4 th:text="${#numbers.formatDecimal(#aggregates.sum(creditados.![vlrSemana]),1,2,'COMMA')}" style="color: blue"></h4></th>
+			    		<th scope="col"></th>
+			    	<tr/>
+		    	</thead>
+		    </table>
+		    
+		  </div>
+		</div>
+	</div>
+	
+	<!-- Bootstrap core JavaScript
+    ================================================== -->
+    <!-- Placed at the end of the document so the pages load faster -->
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
+    <script>window.jQuery || document.write('<script src="../../assets/js/vendor/jquery-slim.min.js"><\/script>')</script>
+    <script src="../../assets/js/vendor/popper.min.js"></script>
+    <script src="../../dist/js/bootstrap.min.js"></script>
+    <!-- Jquery Data Tables-->
+    <script src="hhttps://cdnjs.com/libraries/jquery.mask"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/bs4/dt-1.10.24/datatables.min.css"/>
+    <script type="text/javascript" src="https://cdn.datatables.net/v/bs4/dt-1.10.24/datatables.min.js"></script>
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
+    <script>
+      feather.replace()
+    </script>
+	<!--  labels: labels:["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Dez"]-->
+     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
+	
+	<!-- Gráfico de Metas -->
+	<script th:inline="javascript">
+		
+		var  series=[[${andamento}]];
+		var  descricao=[[${descricao}]];
+		var  tituloGrafico=[[${titulo}]];
+		var  series2=[[${restante}]];
+		var  rounded = Math.round((series + Number.EPSILON) * 100) / 100; //arredondamento
+		Highcharts.chart('meta', {
+		    chart: {
+		        plotBackgroundColor: null,
+		        plotBorderWidth: 0,
+		        plotShadow: false
+		    },
+		    title: {
+		        text: rounded + '%',
+		        align: 'center',
+		        verticalAlign: 'middle',
+		        y: 60
+		    },
+		    tooltip: {
+		        pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>'
+		    },
+		    accessibility: {
+		        point: {
+		            valueSuffix: '%'
+		        }
+		    },
+		    plotOptions: {
+		        pie: {
+		            dataLabels: {
+		                enabled: true,
+		                distance: -50,
+		                style: {
+		                    fontWeight: 'bold',
+		                    color: 'white'
+		                }
+		            },
+		            startAngle: -90,
+		            endAngle: 90,
+		            center: ['50%', '75%'],
+		            size: '110%'
+		        }
+		    },
+		    series: [{
+		        type: 'pie',
+		        name: 'Metas',
+		        innerSize: '50%',
+		        data: [
+		            ["Andamento", series],
+		            
+		            
+		            {
+		                name: descricao,
+		                y:series2,
+		                dataLabels: {
+		                    enabled: false
+		                }
+		            }
+		        ]
+		    }]
+		});
+
+</script>
+	
+	
+	<!-- Fim do Gráfico de MEta -->
+</body>
+</html>

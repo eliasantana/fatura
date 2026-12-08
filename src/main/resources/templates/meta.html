@@ -1,211 +1,989 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+
 <head th:replace="~{fragmento :: head('SysFatura') }">
-<meta charset="UTF-8">
-<title></title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Metas - Cadastro e Listagem</title>
 </head>
-<body>
+
+<body class="sysfatura-body">
+	<style type="text/css">
+		body.sysfatura-body,
+		body.sysfatura-body * {
+			box-sizing: border-box;
+		}
+
+		body.sysfatura-body {
+			min-height: 100dvh;
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			background-color: var(--sys-bg-pagina, #f1f5f9);
+			background-image:
+				radial-gradient(circle at top right, rgba(13, 148, 136, 0.14), transparent 46%),
+				radial-gradient(circle at bottom left, rgba(6, 78, 59, 0.10), transparent 46%);
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			color: var(--sys-texto-principal, #0f172a);
+		}
+
+		.nav-wrapper {
+			width: 100%;
+			position: relative;
+			z-index: 20;
+		}
+
+		.sys-main {
+			flex: 1;
+			width: 100%;
+			max-width: 1220px;
+			margin: 0 auto;
+			padding: 1.25rem 0.9rem 2.75rem;
+		}
+
+		@media (min-width: 768px) {
+			.sys-main {
+				padding: 2rem 1.5rem 3rem;
+			}
+		}
+
+		/* Cartão Principal de Cadastro */
+		.sys-card {
+			width: 100%;
+			background: #ffffff;
+			border-radius: 1.35rem;
+			padding: 1.45rem 1.1rem;
+			box-shadow: 0 20px 45px rgba(6, 78, 59, 0.10);
+			border: 1px solid rgba(13, 148, 136, 0.18);
+			margin-bottom: 1.5rem;
+		}
+
+		@media (min-width: 576px) {
+			.sys-card {
+				padding: 2.15rem 2.1rem;
+			}
+		}
+
+		/* Cabeçalho Hero */
+		.card-hero {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			padding-bottom: 1.3rem;
+			margin-bottom: 1.35rem;
+			border-bottom: 1px solid #e2e8f0;
+		}
+
+		@media (min-width: 640px) {
+			.card-hero {
+				flex-direction: row;
+				justify-content: space-between;
+				text-align: left;
+			}
+		}
+
+		.hero-left {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		@media (min-width: 640px) {
+			.hero-left {
+				flex-direction: row;
+				gap: 1rem;
+			}
+		}
+
+		.hero-icon-badge {
+			width: 58px;
+			height: 58px;
+			min-width: 58px;
+			border-radius: 1rem;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			color: #ffffff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28);
+		}
+
+		.card-kicker {
+			display: inline-block;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: #0d9488;
+			margin-bottom: 0.15rem;
+		}
+
+		.card-title-sys {
+			font-size: 1.45rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0;
+			line-height: 1.2;
+		}
+
+		.card-subtitle-sys {
+			font-size: 0.85rem;
+			color: #475569;
+			margin: 0.2rem 0 0 0;
+		}
+
+		.soft-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			font-size: 0.76rem;
+			font-weight: 700;
+			padding: 0.38rem 0.85rem;
+			border-radius: 999px;
+			background-color: #ecfdf5;
+			color: #064e3b;
+			border: 1px solid #a7f3d0;
+			margin-top: 0.75rem;
+		}
+
+		@media (min-width: 640px) {
+			.soft-pill {
+				margin-top: 0;
+			}
+		}
+
+		/* Alerta Thymeleaf (${mensagem}) */
+		.alert-sys-success {
+			display: flex;
+			align-items: center;
+			gap: 0.6rem;
+			background-color: #ecfdf5;
+			border: 1px solid #a7f3d0;
+			color: #064e3b;
+			border-radius: 0.9rem;
+			padding: 0.85rem 1rem;
+			font-size: 0.88rem;
+			font-weight: 600;
+			margin-top: 1.15rem;
+		}
+
+		/* Superfícies de Seção */
+		.form-section-box {
+			width: 100%;
+			background-color: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 1rem;
+			padding: 1.3rem 1.1rem;
+			margin-bottom: 1.2rem;
+			box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+		}
+
+		@media (min-width: 576px) {
+			.form-section-box {
+				padding: 1.5rem 1.65rem;
+			}
+		}
+
+		.section-header-label {
+			display: flex;
+			align-items: center;
+			gap: 0.45rem;
+			font-size: 0.74rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			color: #0d9488;
+			padding-bottom: 0.75rem;
+			margin-bottom: 1.15rem;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		/* Grid Responsivo Mobile-First */
+		.fields-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 1.15rem;
+			width: 100%;
+		}
+
+		@media (min-width: 768px) {
+			.fields-grid {
+				grid-template-columns: repeat(12, minmax(0, 1fr));
+				gap: 1.25rem;
+			}
+
+			.span-3 { grid-column: span 3; }
+			.span-4 { grid-column: span 4; }
+			.span-6 { grid-column: span 6; }
+			.span-9 { grid-column: span 9; }
+			.span-12 { grid-column: span 12; }
+		}
+
+		.field-cell {
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			min-width: 0;
+		}
+
+		.form-label-sys {
+			display: block;
+			width: 100%;
+			font-size: 0.85rem;
+			font-weight: 600;
+			color: #0f172a;
+			margin-bottom: 0.4rem;
+		}
+
+		.input-icon-wrap {
+			position: relative;
+			display: block;
+			width: 100%;
+		}
+
+		.field-icon {
+			position: absolute;
+			left: 0.95rem;
+			top: 50%;
+			transform: translateY(-50%);
+			color: #475569;
+			font-size: 1.22rem;
+			pointer-events: none;
+			z-index: 4;
+			transition: color 0.2s ease;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys,
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys {
+			display: block !important;
+			width: 100% !important;
+			min-width: 100% !important;
+			max-width: 100% !important;
+			height: 50px !important;
+			min-height: 50px !important;
+			margin: 0 !important;
+			padding: 0.65rem 1rem 0.65rem 2.8rem !important;
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+			font-size: 0.98rem !important;
+			line-height: 1.4 !important;
+			border-radius: 0.85rem !important;
+			border: 1.5px solid #cbd5e1 !important;
+			background-color: #f8fafc !important;
+			color: #0f172a !important;
+			box-shadow: none !important;
+			outline: none !important;
+			box-sizing: border-box !important;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+		}
+
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys {
+			padding-right: 2.35rem !important;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys:focus,
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys:focus {
+			border-color: #0d9488 !important;
+			background-color: #ffffff !important;
+			box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14) !important;
+		}
+
+		.input-icon-wrap:focus-within .field-icon {
+			color: #0d9488;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys[readonly] {
+			background-color: #f1f5f9 !important;
+			color: #475569 !important;
+			border-color: #e2e8f0 !important;
+			cursor: not-allowed;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-valor {
+			font-weight: 700 !important;
+			font-size: 1.05rem !important;
+			font-variant-numeric: tabular-nums;
+			color: #064e3b !important;
+			background-color: #f0fdf4 !important;
+			border-color: #bbf7d0 !important;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-valor:focus {
+			background-color: #ffffff !important;
+			border-color: #0d9488 !important;
+		}
+
+		/* Barra de Ações Inferior Mobile-First */
+		.actions-footer {
+			border-top: 1px dashed #cbd5e1;
+			margin-top: 1.4rem;
+			padding-top: 1.2rem;
+		}
+
+		.actions-label {
+			display: block;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+			color: #475569;
+			margin-bottom: 0.75rem;
+		}
+
+		.actions-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 0.75rem;
+		}
+
+		@media (min-width: 576px) {
+			.actions-grid {
+				grid-template-columns: 1fr 1fr;
+			}
+		}
+
+		/* Estiliza tanto o botão do fragmento btn_home_fragment quanto o botão Salvar */
+		.actions-grid > a,
+		.actions-grid > button,
+		.btn-sys {
+			width: 100% !important;
+			min-height: 50px !important;
+			margin-top: 0 !important;
+			border-radius: 0.9rem !important;
+			font-size: 0.95rem !important;
+			font-weight: 600 !important;
+			display: inline-flex !important;
+			align-items: center !important;
+			justify-content: center !important;
+			gap: 0.5rem !important;
+			padding: 0.7rem 1.25rem !important;
+			text-decoration: none !important;
+			cursor: pointer;
+			transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+		}
+
+		.actions-grid > a:active,
+		.actions-grid > button:active,
+		.btn-sys:active {
+			transform: scale(0.98);
+		}
+
+		.btn-sys-primary {
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%) !important;
+			border: 1.5px solid #0d9488 !important;
+			color: #ffffff !important;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28) !important;
+		}
+
+		.btn-sys-primary:hover {
+			background: linear-gradient(135deg, #043927 0%, #0f766e 100%) !important;
+			color: #ffffff !important;
+			box-shadow: 0 10px 24px rgba(13, 148, 136, 0.36) !important;
+		}
+
+		/* Cartão da Tabela de Metas */
+		.table-surface-sys {
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 1.35rem;
+			padding: 1.35rem 1.1rem 1.6rem;
+			box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+		}
+
+		@media (min-width: 576px) {
+			.table-surface-sys {
+				padding: 1.75rem 1.85rem;
+			}
+		}
+
+		.table-header-block {
+			display: flex;
+			flex-direction: column;
+			gap: 0.25rem;
+			padding-bottom: 1rem;
+			margin-bottom: 1rem;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		.table-title-sys {
+			font-size: 1.18rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0;
+		}
+
+		.table-subtitle-sys {
+			font-size: 0.83rem;
+			color: #475569;
+			margin: 0;
+		}
+
+		#metas {
+			width: 100% !important;
+			margin-top: 0.5rem !important;
+			border-collapse: separate;
+			border-spacing: 0;
+		}
+
+		#metas thead:first-of-type th {
+			background-color: #f8fafc;
+			color: #064e3b;
+			font-size: 0.75rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			padding: 0.85rem 0.75rem;
+			border-top: 1px solid #e2e8f0;
+			border-bottom: 2px solid #cbd5e1;
+			white-space: nowrap;
+		}
+
+		#metas tbody td {
+			padding: 0.85rem 0.75rem;
+			font-size: 0.89rem;
+			color: #0f172a;
+			vertical-align: middle;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		#metas tbody td:nth-child(1) {
+			font-weight: 700;
+			color: #475569;
+			font-variant-numeric: tabular-nums;
+		}
+
+		#metas tbody td:nth-child(2) {
+			font-weight: 600;
+			color: #0f172a;
+		}
+
+		#metas tbody td:nth-child(3),
+		#metas tbody td:nth-child(4) {
+			font-variant-numeric: tabular-nums;
+			color: #475569;
+			white-space: nowrap;
+		}
+
+		#metas tbody td:nth-child(5),
+		#metas tbody td:nth-child(6) {
+			font-weight: 800;
+			color: #064e3b;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+		}
+
+		#metas tbody tr:hover {
+			background-color: #f0fdf4 !important;
+		}
+
+		/* Linha de Totais */
+		#metas thead:last-of-type th {
+			background-color: #ecfdf5;
+			border-top: 2px solid #a7f3d0;
+			border-bottom: 1px solid #a7f3d0;
+			padding: 0.85rem 0.75rem;
+			white-space: nowrap;
+		}
+
+		#metas thead:last-of-type h5 {
+			margin: 0;
+			font-size: 0.96rem;
+			font-weight: 800;
+			font-variant-numeric: tabular-nums;
+			color: #064e3b !important;
+		}
+
+		/* Ações por Linha */
+		.meta-actions-group {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.4rem;
+			flex-wrap: nowrap;
+		}
+
+		.btn-meta-action {
+			min-height: 38px;
+			padding: 0.35rem 0.75rem;
+			border-radius: 0.65rem;
+			font-size: 0.8rem;
+			font-weight: 700;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.35rem;
+			text-decoration: none;
+			border: 1.5px solid transparent;
+			white-space: nowrap;
+			transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
+		}
+
+		.btn-meta-action:active {
+			transform: scale(0.96);
+		}
+
+		.btn-meta-delete {
+			width: 38px;
+			padding: 0.35rem;
+			background-color: #fef2f2;
+			border-color: #fecaca;
+			color: #dc2626;
+		}
+
+		.btn-meta-delete:hover {
+			background-color: #fee2e2;
+			color: #991b1b;
+		}
+
+		.btn-meta-detail {
+			background-color: #ecfdf5;
+			border-color: #a7f3d0;
+			color: #065f46;
+		}
+
+		.btn-meta-detail:hover {
+			background-color: #d1fae5;
+			color: #043927;
+		}
+
+		.btn-meta-close {
+			background-color: #fffbeb;
+			border-color: #fde68a;
+			color: #b45309;
+		}
+
+		.btn-meta-close:hover {
+			background-color: #fef3c7;
+			color: #92400e;
+		}
+
+		/* Controles e Paginação DataTables Bootstrap 5 */
+		.dataTables_wrapper .dataTables_filter input,
+		.dataTables_wrapper .dataTables_length select {
+			border: 1.5px solid #cbd5e1;
+			border-radius: 0.7rem;
+			padding: 0.4rem 0.7rem;
+			font-size: 0.86rem;
+			background-color: #f8fafc;
+			min-height: 40px;
+		}
+
+		.dataTables_wrapper .dataTables_filter input:focus,
+		.dataTables_wrapper .dataTables_length select:focus {
+			outline: none;
+			border-color: #0d9488;
+			background-color: #ffffff;
+			box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+		}
+
+		.dataTables_wrapper .dataTables_info,
+		.dataTables_wrapper .dataTables_paginate {
+			font-size: 0.84rem;
+			margin-top: 0.9rem;
+			color: #475569;
+		}
+
+		.dataTables_wrapper .pagination {
+			gap: 0.25rem;
+			flex-wrap: wrap;
+			justify-content: flex-end;
+		}
+
+		.dataTables_wrapper .pagination .page-link {
+			color: #064e3b;
+			border-color: #cbd5e1;
+			border-radius: 0.6rem !important;
+			padding: 0.42rem 0.78rem;
+			font-weight: 600;
+			font-size: 0.84rem;
+			transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+		}
+
+		.dataTables_wrapper .pagination .page-link:hover {
+			background-color: #ecfdf5;
+			border-color: #0d9488;
+			color: #064e3b;
+		}
+
+		.dataTables_wrapper .pagination .page-item.active .page-link {
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border-color: #0d9488;
+			color: #ffffff;
+			box-shadow: 0 4px 10px rgba(13, 148, 136, 0.25);
+		}
+
+		.dataTables_wrapper .pagination .page-item.disabled .page-link {
+			color: #94a3b8;
+			background-color: #f8fafc;
+			border-color: #e2e8f0;
+		}
+
+		/* Modal na raiz do body */
+		#exampleModal {
+			z-index: 2050 !important;
+		}
+
+		.modal-backdrop {
+			z-index: 2040 !important;
+		}
+
+		.modal-content-sys {
+			border-radius: 1.25rem;
+			border: 1px solid #e2e8f0;
+			background-color: #ffffff;
+			box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+			overflow: hidden;
+		}
+	</style>
+
 	<!-- Nav Bar -->
-	<nav th:replace="~{navfragment:: nav }"></nav>
-	<div class="card mt-2">
-		<div class="card-header">Cadastro</div>
-		<div class="card-body">
-			<h5 class="card-title">Cadastre metas para atigir seus
-				objetivos!</h5>
-			<p class="card-text">As metas permitem que os objetivos sejam
-				atingidos com maior facilidade</p>
-			<form action="/meta/salvar" method="post">
-				<div class="col">
-					<label class="form-label" for="codigo">Código</label> <input
-						type="text" class="form-control" id="codigo" name="cdMeta"
-						th:value="${meta.cdMeta}" readonly="readonly">
+	<header class="nav-wrapper">
+		<nav th:replace="~{navfragment:: nav }"></nav>
+	</header>
+
+	<main class="sys-main">
+
+		<!-- Card 1: Cadastro de Metas -->
+		<section class="sys-card" aria-labelledby="titulo-metas">
+
+			<div class="card-hero">
+				<div class="hero-left">
+					<div class="hero-icon-badge" aria-hidden="true">
+						<span class="material-symbols-outlined" style="font-size: 30px;">flag</span>
+					</div>
+					<div>
+						<span class="card-kicker">Planeamento e Objectivos</span>
+						<h1 id="titulo-metas" class="card-title-sys">Cadastre metas para atigir seus objetivos!</h1>
+						<p class="card-subtitle-sys">As metas permitem que os objetivos sejam atingidos com maior facilidade</p>
+					</div>
 				</div>
-				<div class="col-6">
-					<label class="form-label" for="descricao">Descrição da Meta</label>
-					<input type="text" class="form-control" id="descricao"
-						name="descricao" th:value="${meta.descricao}" required="required">
+
+				<div>
+					<span class="soft-pill">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px;">track_changes</span>
+						<span>Gestão de Metas</span>
+					</span>
 				</div>
-				<div class="col">
-					<label class="form-label">Inicia em</label> <input
-						class="form-control" type="datetime-local" id="dtInicio"
-						name="dtInicio" th:value="${meta.dtInicio}" required="required">
-				</div>
-				<div class="col">
-					<label class="form-label">Finaliza em</label> <input
-						class="form-control" type="datetime-local" id="dtFim" name="dtFim"
-						th:value="${meta.dtFim}" required="required">
-				</div>
-				<div class="col">
-					<label class="form-label">Ativo?</label> <select
-						class="form-control" name="snAtivo" id="snAtivo"
-						required="required">
-						<option th:if="${meta.snAtivo=='S'}" th:value="S"
-							selected="selected">Sim</option>
-						<option th:if="${meta.snAtivo=='S'}" th:value="N">Não</option>
-						<option th:if="${meta.snAtivo=='N'}" th:value="N"
-							selected="selected">Não</option>
-						<option th:if="${meta.snAtivo=='N'}" th:value="S">Sim</option>
-						<option th:if="${meta.snAtivo==null}" th:value="N">Não</option>
-						<option th:if="${meta.snAtivo==null}" th:value="S">Sim</option>
-					</select>
-				</div>
-				<div class="col">
-					<label class="form-label" for="vlMeta">R$ Valor</label> <input
-						class="form-control" type="number" id="vlMeta" name="vlMeta"
-						th:value="${meta.vlMeta}" required="required">
-				</div>
-				<div class="col">
-					<label class="form-label" for="conta">Nr. da Conta</label> <select
-						class="form-control" id="conta" name="nrConta" required="required">
-						<option th:each="contas : ${contas}" th:text="${contas.nrConta}"
-							th:value="${contas.nrConta}"></option>
-					</select>
-				</div>
-				<div class="col">
-					<label class="form-label" for="tpmeta">Tipo de Meta</label> <select
-						class="form-control" id="tpmeta" name="tpMeta" required="required">
-						<option th:text="Mensal" th:value="M"></option>
-						<option th:text="Semanal" th:value="S"></option>
-					</select>
-				</div>
-				<div class="col">
-					<button th:replace="~{btn_home_fragment::btn_home}"></button>
-				<button type="button" class="btn btn-primary mt-5" data-bs-toggle="modal" data-bs-target="#exampleModal">Salvar  </button>	
-				</div>
-		</div>
-		<div class="col">
-			<!-- Modal -->
-			<div class="modal fade" id="exampleModal" tabindex="-1"
-				aria-labelledby="exampleModalLabel" aria-hidden="true">
-				<div class="modal-dialog">
-					<div class="modal-content">
-						<div class="modal-header">
-							<h5 class="modal-title" id="exampleModalLabel">Salvar</h5>
-							<button type="button" class="btn-close" data-bs-dismiss="modal"
-								aria-label="Close"></button>
+			</div>
+
+			<form action="/meta/salvar" method="post" id="formMeta">
+
+				<!-- Bloco 1: Identificação e Período -->
+				<div class="form-section-box">
+					<div class="section-header-label">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">description</span>
+						<span>Identificação e Período</span>
+					</div>
+
+					<div class="fields-grid">
+						<!-- Código -->
+						<div class="field-cell span-3">
+							<label class="form-label-sys" for="codigo">Código</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">tag</span>
+								<input type="text"
+									   class="form-control-sys"
+									   id="codigo"
+									   name="cdMeta"
+									   th:value="${meta.cdMeta}"
+									   readonly="readonly" />
+							</div>
 						</div>
-						<div class="modal-body">Deseja realmente salvar esta meta?</div>
-						<div class="modal-footer">
-							<button type="button" class="btn btn-secondary"
-								data-bs-dismiss="modal">Cancelar</button>
-							<button type="submit" class="btn btn-primary">Salvar</button>
+
+						<!-- Descrição da Meta -->
+						<div class="field-cell span-9">
+							<label class="form-label-sys" for="descricao">Descrição da Meta *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">edit_note</span>
+								<input type="text"
+									   class="form-control-sys"
+									   id="descricao"
+									   name="descricao"
+									   th:value="${meta.descricao}"
+									   placeholder="Ex: Reserva de emergência, viagem, quitação..."
+									   required="required" />
+							</div>
+						</div>
+
+						<!-- Inicia em -->
+						<div class="field-cell span-4">
+							<label class="form-label-sys" for="dtInicio">Inicia em *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">event</span>
+								<input class="form-control-sys"
+									   type="datetime-local"
+									   id="dtInicio"
+									   name="dtInicio"
+									   th:value="${meta.dtInicio}"
+									   required="required" />
+							</div>
+						</div>
+
+						<!-- Finaliza em -->
+						<div class="field-cell span-4">
+							<label class="form-label-sys" for="dtFim">Finaliza em *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">event_available</span>
+								<input class="form-control-sys"
+									   type="datetime-local"
+									   id="dtFim"
+									   name="dtFim"
+									   th:value="${meta.dtFim}"
+									   required="required" />
+							</div>
+						</div>
+
+						<!-- Ativo? -->
+						<div class="field-cell span-4">
+							<label class="form-label-sys" for="snAtivo">Ativo? *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">toggle_on</span>
+								<select class="form-select form-select-sys" name="snAtivo" id="snAtivo" required="required">
+									<option th:if="${meta.snAtivo=='S'}" th:value="S" selected="selected">Sim</option>
+									<option th:if="${meta.snAtivo=='S'}" th:value="N">Não</option>
+									<option th:if="${meta.snAtivo=='N'}" th:value="N" selected="selected">Não</option>
+									<option th:if="${meta.snAtivo=='N'}" th:value="S">Sim</option>
+									<option th:if="${meta.snAtivo==null}" th:value="N">Não</option>
+									<option th:if="${meta.snAtivo==null}" th:value="S">Sim</option>
+								</select>
+							</div>
 						</div>
 					</div>
 				</div>
-			</div>
-			<!-- Fim Modal -->
-			<div class="alert alert-success mt-3 ml-10" role="alert"
-				th:if="${mensagem!=null}" th:text="${mensagem}"></div>
-		</div>
-		</form>
-	</div>
-	<div class="card mt-2">
-		<div class="card-header">Relação de Metas</div>
-		<div class="card-body">
-			<h5 class="card-title">Metas cadastradas</h5>
-			<p class="card-text">Listando todas as metas ativas</p>
-			<table class="table table-striped table-hover" id="metas">
-				<thead>
-					<tr>
-						<th scope="col">Código</th>
-						<th scope="col">Descrição</th>
-						<th scope="col">Inicio</th>
-						<th scope="col">Fim</th>
-						<th scope="col">Vl Meta</th>
-						<th scope="col">Vl Parcela</th>
-						<th scope="col">Conta</th>
-						<th scope="col">Tipo</th>
-						<th scope="col">Ação</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr th:each="metas : ${metas}">
-						<td th:text="${metas.cdMeta}"></td>
-						<td th:text="${metas.descricao}"></td>
-						<td th:text="${#temporals.format(metas.dtInicio,'dd/MM/yyyy')}"></td>
-						<td th:text="${#temporals.format(metas.dtFim,'dd/MM/yyyy')}"></td>
-						<td th:text="${#numbers.formatDecimal(metas.vlMeta,1,2,'COMMA')}"></td>
-						<td th:each="i :${itmeta}" th:if="${i.meta.cdMeta}==${metas.cdMeta}" th:text="${i.vlrSemana}"}>0.00</td>
-						<td th:text="${metas.conta.nrConta}"></td>
-						<td th:if="${metas.tpMeta=='M'}" th:text="Mensal"></td>
-						<td th:if="${metas.tpMeta=='S'}" th:text="Semanal"></td>
-						<td><a href="/meta/excluir/"
-							th:href="@{'/meta/excluir/'  + ${metas.cdMeta}}"
-							class="btn btn-danger"> <svg
-									xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-									fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
-								  <path
-										d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z" />
-								  <path fill-rule="evenodd"
-										d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z" />
-								</svg>
-						</a> <a href="/itmeta/listar/"
-							th:href="@{'/itmeta/listar/'  + ${metas.cdMeta}}"
-							class="btn btn-success">Detalhe <svg
-									xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-									fill="currentColor" class="bi bi-list-check"
-									viewBox="0 0 16 16">
-								  <path fill-rule="evenodd"
-										d="M5 11.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zM3.854 2.146a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 1 1 .708-.708L2 3.293l1.146-1.147a.5.5 0 0 1 .708 0zm0 4a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 1 1 .708-.708L2 7.293l1.146-1.147a.5.5 0 0 1 .708 0zm0 4a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 0 1 .708-.708l.146.147 1.146-1.147a.5.5 0 0 1 .708 0z" />
-								</svg>
-						</a>
-					<!-- Encerrar MEta -->					
-					<a href="/meta/encerrar/" th:href="@{'/meta/encerrar/'  + ${metas.cdMeta}}" class="btn btn-warning">
-					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-dash-circle-fill" viewBox="0 0 16 16">
-  							<path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1h-7z"/>
-					</svg>
-					Encerrar</a>						
-					<!-- Encerrar Meta -->
-						
-						</td>
-					</tr>
-				</tbody>
-				<thead>
-					<tr>
-						<th scope="col"></th>
-						<th scope="col"></th>
-						<th scope="col"></th>
-						
-						<th scope="col"><h5 style="color: blue">Totais</h5></th>
-						<th scope="col"><h5 th:text="${#numbers.formatDecimal(#aggregates.sum(metas.![vlMeta]),1,2,'COMMA')}" style="color: blue"></h5></th>
-						<th scope="col"><h5 th:text="${#numbers.formatDecimal(#aggregates.sum(itmeta.![vlrSemana]),1,2,'COMMA')}" style="color: blue"></h5></th>
-						<th scope="col"></th>
-						<th scope="col"></th>
-					</tr>
-				</thead>
-			</table>
-		</div>
-	</div>
-	<!-- Imports -->
-	<!-- Bootstrap core JavaScript
-    ================================================== -->
-	<!-- Placed at the end of the document so the pages load faster -->
-	<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
-		integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
-		crossorigin="anonymous"></script>
-	<script>
-		window.jQuery
-				|| document
-						.write('<script src="../../assets/js/vendor/jquery-slim.min.js"><\/script>')
-	</script>
-	<script src="../../assets/js/vendor/popper.min.js"></script>
-	<script src="../../dist/js/bootstrap.min.js"></script>
-	<!-- Jquery Data Tables-->
-	<script src="hhttps://cdnjs.com/libraries/jquery.mask"></script>
-	<link rel="stylesheet" type="text/css"
-		href="https://cdn.datatables.net/v/bs4/dt-1.10.24/datatables.min.css" />
-	<script type="text/javascript"
-		src="https://cdn.datatables.net/v/bs4/dt-1.10.24/datatables.min.js"></script>
 
-	<!-- Icons -->
+				<!-- Bloco 2: Valor, Conta e Periodicidade -->
+				<div class="form-section-box" style="margin-bottom: 0;">
+					<div class="section-header-label">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">account_balance_wallet</span>
+						<span>Valor, Conta e Periodicidade</span>
+					</div>
+
+					<div class="fields-grid">
+						<!-- R$ Valor -->
+						<div class="field-cell span-4">
+							<label class="form-label-sys" for="vlMeta">R$ Valor *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">attach_money</span>
+								<input class="form-control-sys form-control-valor"
+									   type="number"
+									   step="0.01"
+									   inputmode="decimal"
+									   id="vlMeta"
+									   name="vlMeta"
+									   th:value="${meta.vlMeta}"
+									   placeholder="0,00"
+									   required="required" />
+							</div>
+						</div>
+
+						<!-- Nr. da Conta -->
+						<div class="field-cell span-4">
+							<label class="form-label-sys" for="conta">Nr. da Conta *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">account_balance</span>
+								<select class="form-select form-select-sys" id="conta" name="nrConta" required="required">
+									<option th:each="contas : ${contas}"
+											th:text="${contas.nrConta}"
+											th:value="${contas.nrConta}"></option>
+								</select>
+							</div>
+						</div>
+
+						<!-- Tipo de Meta -->
+						<div class="field-cell span-4">
+							<label class="form-label-sys" for="tpmeta">Tipo de Meta *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">repeat</span>
+								<select class="form-select form-select-sys" id="tpmeta" name="tpMeta" required="required">
+									<option th:text="Mensal" th:value="M"></option>
+									<option th:text="Semanal" th:value="S"></option>
+								</select>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Barra de Ações Inferior -->
+				<div class="actions-footer">
+					<span class="actions-label">Navegação e Confirmação</span>
+					<div class="actions-grid">
+						<button th:replace="~{btn_home_fragment::btn_home}"></button>
+						<button type="button" id="btnAbrirModalMeta" class="btn-sys btn-sys-primary">
+							<span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+							<span>Salvar</span>
+						</button>
+					</div>
+				</div>
+
+				<!-- Alerta de Retorno (${mensagem}) -->
+				<div class="alert-sys-success" role="alert" th:if="${mensagem!=null}">
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 20px; color: #0d9488;">check_circle</span>
+					<span th:text="${mensagem}">Mensagem</span>
+				</div>
+
+			</form>
+		</section>
+
+		<!-- Card 2: Relação de Metas -->
+		<section class="table-surface-sys" aria-labelledby="titulo-relacao-metas">
+			<div class="table-header-block">
+				<span class="card-kicker">Relação de Metas</span>
+				<h2 id="titulo-relacao-metas" class="table-title-sys">Metas cadastradas</h2>
+				<p class="table-subtitle-sys">Listando todas as metas ativas</p>
+			</div>
+
+			<div class="table-responsive">
+				<table class="table table-striped table-hover" id="metas">
+					<thead>
+						<tr>
+							<th scope="col">Código</th>
+							<th scope="col">Descrição</th>
+							<th scope="col">Inicio</th>
+							<th scope="col">Fim</th>
+							<th scope="col">Vl Meta</th>
+							<th scope="col">Vl Parcela</th>
+							<th scope="col">Conta</th>
+							<th scope="col">Tipo</th>
+							<th scope="col">Ação</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="metas : ${metas}">
+							<td th:text="${metas.cdMeta}"></td>
+							<td th:text="${metas.descricao}"></td>
+							<td th:text="${#temporals.format(metas.dtInicio,'dd/MM/yyyy')}"></td>
+							<td th:text="${#temporals.format(metas.dtFim,'dd/MM/yyyy')}"></td>
+							<td th:text="${#numbers.formatDecimal(metas.vlMeta,1,2,'COMMA')}"></td>
+							<td th:each="i :${itmeta}" th:if="${i.meta.cdMeta}==${metas.cdMeta}" th:text="${i.vlrSemana}">0.00</td>
+							<td th:text="${metas.conta.nrConta}"></td>
+							<td th:if="${metas.tpMeta=='M'}" th:text="Mensal"></td>
+							<td th:if="${metas.tpMeta=='S'}" th:text="Semanal"></td>
+							<td>
+								<div class="meta-actions-group">
+									<a href="/meta/excluir/"
+									   th:href="@{'/meta/excluir/' + ${metas.cdMeta}}"
+									   class="btn-meta-action btn-meta-delete"
+									   title="Excluir Meta">
+										<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">delete</span>
+									</a>
+
+									<a href="/itmeta/listar/"
+									   th:href="@{'/itmeta/listar/' + ${metas.cdMeta}}"
+									   class="btn-meta-action btn-meta-detail">
+										<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">checklist</span>
+										<span>Detalhe</span>
+									</a>
+
+									<a href="/meta/encerrar/"
+									   th:href="@{'/meta/encerrar/' + ${metas.cdMeta}}"
+									   class="btn-meta-action btn-meta-close">
+										<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">do_not_disturb_on</span>
+										<span>Encerrar</span>
+									</a>
+								</div>
+							</td>
+						</tr>
+					</tbody>
+					<thead>
+						<tr>
+							<th scope="col"></th>
+							<th scope="col"></th>
+							<th scope="col"></th>
+							<th scope="col"><h5>Totais</h5></th>
+							<th scope="col"><h5 th:text="${#numbers.formatDecimal(#aggregates.sum(metas.![vlMeta]),1,2,'COMMA')}"></h5></th>
+							<th scope="col"><h5 th:text="${#numbers.formatDecimal(#aggregates.sum(itmeta.![vlrSemana]),1,2,'COMMA')}"></h5></th>
+							<th scope="col"></th>
+							<th scope="col"></th>
+							<th scope="col"></th>
+						</tr>
+					</thead>
+				</table>
+			</div>
+		</section>
+
+	</main>
+
+	<!-- Modal de Confirmação posicionada estritamente na raiz do body -->
+	<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content modal-content-sys">
+				<div class="modal-header" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+					<h5 class="modal-title" id="exampleModalLabel"
+						style="font-weight: 700; color: #064e3b; display: flex; align-items: center; gap: 0.45rem;">
+						<span class="material-symbols-outlined" style="color: #0d9488;">flag</span>
+						<span>Salvar</span>
+					</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body" style="padding: 1.3rem 1.25rem; font-size: 0.95rem; color: #0f172a;">
+					Deseja realmente salvar esta meta?
+				</div>
+				<div class="modal-footer" style="background: #f8fafc; border-top: 1px solid #e2e8f0;">
+					<button type="button"
+							class="btn btn-secondary"
+							style="border-radius: 0.8rem; min-height: 44px; font-weight: 600;"
+							data-bs-dismiss="modal">
+						Cancelar
+					</button>
+					<button type="submit"
+							form="formMeta"
+							class="btn btn-primary"
+							style="border-radius: 0.8rem; min-height: 44px; font-weight: 600; background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%); border-color: #0d9488;">
+						Salvar
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- Fim Modal -->
+
+	<!-- DataTables 1.13.4 com integração Bootstrap 5 (compatível com fragmento.html) -->
+	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.4/datatables.min.js"></script>
 	<script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
+
 	<script>
-		feather.replace()
+		$(document).ready(function () {
+			if ($.fn.DataTable && $('#metas').length) {
+				$('#metas').DataTable({
+					language: {
+						"lengthMenu": "Mostrando _MENU_ registros por página",
+						"zeroRecords": "Nada encontrado",
+						"info": "Mostrando página _PAGE_ de _PAGES_",
+						"infoEmpty": "Nenhum registro disponível",
+						"infoFiltered": "(filtrado de _MAX_ registros no total)",
+						"search": "Pesquisar:",
+						"paginate": {
+							"first": "Primeiro",
+							"last": "Último",
+							"next": "Próximo",
+							"previous": "Anterior"
+						}
+					}
+				});
+			}
+
+			if (typeof feather !== 'undefined') {
+				feather.replace();
+			}
+		});
+
+		document.addEventListener('DOMContentLoaded', function () {
+			const btnAbrirModal = document.getElementById('btnAbrirModalMeta');
+			const formMeta = document.getElementById('formMeta');
+			const modalEl = document.getElementById('exampleModal');
+
+			if (btnAbrirModal && formMeta && modalEl) {
+				btnAbrirModal.addEventListener('click', function () {
+					if (!formMeta.checkValidity()) {
+						formMeta.reportValidity();
+						return;
+					}
+					if (window.bootstrap && window.bootstrap.Modal) {
+						window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+					}
+				});
+			}
+		});
 	</script>
-	<!--  labels: labels:["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Dez"]-->
-	<script
-		src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
-		integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p"
-		crossorigin="anonymous"></script>
 </body>
 </html>

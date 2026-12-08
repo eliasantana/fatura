@@ -1,102 +1,658 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+
 <head th:replace="~{fragmento :: head('SysFatura') }">
-<meta charset="UTF-8">
-<title>Lançamento de receitas</title>
-<!-- Imports do Bootstrap -->
-<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<!-- Fim dos imports do java script -->
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Lançamento de receitas</title>
 </head>
-<body>
-	 <!-- Nav Bar -->
-    <nav th:replace="~{navfragment:: nav }"></nav>
-	<div class="container-fluid">
-		<div class="card mt-1">
-			<div class="card-body">
-				<h5 class="card-title">Cadastro de Receitas</h5>
-				<p th:text="${menssagen}"></p>
-				<p class="card-texte">
-				<div class="card-container">
-					<form method="post" action="/receita/salvar">
-					<!-- ID -->
-						<div class="col">
-							<label class="form-label" th:if="${receita.cdReceita!=null}" for="id">ID</label>
-							<input type="text" class="form-control" id="id" th:value="${receita.cdReceita}" th:if="${receita.cdReceita!=null}" name="cdReceita" readonly="readonly">
-							<div id="codigo" th:if="${receita.cdReceita!=null}" class="form-text">Código da Receita</div>
-						</div>
-						<div class="col">
-							<label class="form-label" for="descricao" >Descrição</label>
-							<input type="text" class="form-control" th:value="${receita.dsReceita}" id="descricao" name="dsReceita">
-							<div id="ds" class="form-text">Descrição da Receita ex: Salário, férias, etc.</div>
-						</div>
-						<div class="col">
-							<label class="form-label" for="salbruto" >Valor Bruto</label>
-							<input type="numeric" class="form-control" th:value="${receita.salBruto}" id="salbruto" name="salBruto">
-							<div id="salariBruto" class="form-text">Informe o valor bruto </div>
-						</div>	
-						<div class="col">
-							<label class="form-label" for="salliquido" >Valor Liquido</label>
-							<input type="text" class="form-control" th:value="${receita.salLiquido}" id="salliquido" name="salLiquido">
-							<div id="salarioliq" class="form-text">Informe o valor líquido </div>
-						</div>	
-						<div class="col">
-							<label class="form-label" for="desc" >Desconto</label>
-							<input type="text" class="form-control" th:value="${receita.desconto}" id="desc" name="desconto">
-							<div id="desconto" class="form-text">Informe o valor do desconto</div>
-						</div>						
-						<div class="col">
-							<label class="form-label" for="data">Data</label>
-							<input type="datetime-local" id="data" th:value="${receita.dtRecebimento}" name="dtRecebimento" required="required">
-							<div class="form-text" id="dt">Informe a data do Recebimento</div>
-						</div>
-						 <a href="/" class="btn btn-success">Home
-				    	<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-house-door" viewBox="0 0 16 16">
-				 				 <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4H2.5z"/>
-						</svg>
-				    	</a>	
-						<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#modalExemplo">
-						 Salvar
-						</button>
-						<!-- <div class="form-text" th:text="${mensagem}"></div> -->
-						<div class="alert alert-primary mt-3" role="alert" th:if="${mensagem!=null}" th:text="${mensagem}"></div>
-					
-						<!-- Modal -->
-						<div class="modal fade" id="modalExemplo" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-						  <div class="modal-dialog" role="document">
-						    <div class="modal-content">
-						      <div class="modal-header">
-						        <h5 class="modal-title" id="exampleModalLabel">Salvar</h5>
-						        <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
-						          <span aria-hidden="true">&times;</span>
-						        </button>
-						      </div>
-						      <div class="modal-body">
-						        Deseja realmente salvar esta receita?						       
-						      </div>
-						      <div class="modal-footer">
-						        <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
-						        <button type="submit"  class="btn btn-primary">Salvar</button>
-						      </div>
-						    </div>
-						  </div>
-						</div>
-						<!-- Fim da modal -->
-					</form>
+
+<body class="sysfatura-body">
+	<style type="text/css">
+		body.sysfatura-body,
+		body.sysfatura-body * {
+			box-sizing: border-box;
+		}
+
+		body.sysfatura-body {
+			min-height: 100dvh;
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			background-color: var(--sys-bg-pagina, #f1f5f9);
+			background-image:
+				radial-gradient(circle at top right, rgba(13, 148, 136, 0.14), transparent 46%),
+				radial-gradient(circle at bottom left, rgba(6, 78, 59, 0.10), transparent 46%);
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			color: var(--sys-texto-principal, #0f172a);
+		}
+
+		.nav-wrapper {
+			width: 100%;
+			position: relative;
+			z-index: 20;
+		}
+
+		.sys-main {
+			flex: 1;
+			width: 100%;
+			display: flex;
+			align-items: flex-start;
+			justify-content: center;
+			padding: 1.25rem 0.9rem 2.75rem;
+		}
+
+		@media (min-width: 576px) {
+			.sys-main {
+				padding: 2.25rem 1.5rem 3rem;
+			}
+		}
+
+		.sys-card {
+			width: 100%;
+			max-width: 920px;
+			background: #ffffff;
+			border-radius: 1.35rem;
+			padding: 1.45rem 1.1rem;
+			box-shadow: 0 20px 45px rgba(6, 78, 59, 0.11);
+			border: 1px solid rgba(13, 148, 136, 0.18);
+		}
+
+		@media (min-width: 576px) {
+			.sys-card {
+				padding: 2.25rem 2.2rem;
+			}
+		}
+
+		/* Cabeçalho Hero */
+		.card-hero {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			padding-bottom: 1.3rem;
+			margin-bottom: 1.35rem;
+			border-bottom: 1px solid #e2e8f0;
+		}
+
+		@media (min-width: 640px) {
+			.card-hero {
+				flex-direction: row;
+				justify-content: space-between;
+				text-align: left;
+			}
+		}
+
+		.hero-left {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		@media (min-width: 640px) {
+			.hero-left {
+				flex-direction: row;
+				gap: 1rem;
+			}
+		}
+
+		.hero-icon-badge {
+			width: 58px;
+			height: 58px;
+			min-width: 58px;
+			border-radius: 1rem;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			color: #ffffff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28);
+		}
+
+		.card-kicker {
+			display: inline-block;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: #0d9488;
+			margin-bottom: 0.15rem;
+		}
+
+		.card-title-sys {
+			font-size: 1.45rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0;
+			line-height: 1.2;
+		}
+
+		.card-subtitle-sys {
+			font-size: 0.85rem;
+			color: #475569;
+			margin: 0.2rem 0 0 0;
+		}
+
+		.soft-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			font-size: 0.76rem;
+			font-weight: 700;
+			padding: 0.38rem 0.85rem;
+			border-radius: 999px;
+			background-color: #ecfdf5;
+			color: #064e3b;
+			border: 1px solid #a7f3d0;
+			margin-top: 0.75rem;
+		}
+
+		@media (min-width: 640px) {
+			.soft-pill {
+				margin-top: 0;
+			}
+		}
+
+		/* Mensagens Thymeleaf (${menssagen} e ${mensagem}) */
+		.alert-sys-info:not(:empty),
+		.alert-sys-primary {
+			display: flex;
+			align-items: center;
+			gap: 0.6rem;
+			background-color: #ecfdf5;
+			border: 1px solid #a7f3d0;
+			color: #064e3b;
+			border-radius: 0.9rem;
+			padding: 0.85rem 1rem;
+			font-size: 0.88rem;
+			font-weight: 600;
+			margin-bottom: 1.2rem;
+		}
+
+		/* Superfícies de Seção */
+		.form-section-box {
+			width: 100%;
+			background-color: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 1rem;
+			padding: 1.3rem 1.1rem;
+			margin-bottom: 1.2rem;
+			box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+		}
+
+		@media (min-width: 576px) {
+			.form-section-box {
+				padding: 1.5rem 1.65rem;
+			}
+		}
+
+		.section-header-label {
+			display: flex;
+			align-items: center;
+			gap: 0.45rem;
+			font-size: 0.74rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			color: #0d9488;
+			padding-bottom: 0.75rem;
+			margin-bottom: 1.15rem;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		/* Grid Responsivo Mobile-First */
+		.fields-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 1.15rem;
+			width: 100%;
+		}
+
+		@media (min-width: 768px) {
+			.fields-grid {
+				grid-template-columns: repeat(12, minmax(0, 1fr));
+				gap: 1.25rem;
+			}
+
+			.span-3 { grid-column: span 3; }
+			.span-4 { grid-column: span 4; }
+			.span-5 { grid-column: span 5; }
+			.span-7 { grid-column: span 7; }
+			.span-9 { grid-column: span 9; }
+			.span-12 { grid-column: span 12; }
+		}
+
+		.field-cell {
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			min-width: 0;
+		}
+
+		.form-label-sys {
+			display: block;
+			width: 100%;
+			font-size: 0.85rem;
+			font-weight: 600;
+			color: #0f172a;
+			margin-bottom: 0.4rem;
+		}
+
+		.input-icon-wrap {
+			position: relative;
+			display: block;
+			width: 100%;
+		}
+
+		.field-icon {
+			position: absolute;
+			left: 0.95rem;
+			top: 50%;
+			transform: translateY(-50%);
+			color: #475569;
+			font-size: 1.22rem;
+			pointer-events: none;
+			z-index: 4;
+			transition: color 0.2s ease;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys {
+			display: block !important;
+			width: 100% !important;
+			min-width: 100% !important;
+			max-width: 100% !important;
+			height: 50px !important;
+			min-height: 50px !important;
+			margin: 0 !important;
+			padding: 0.65rem 1rem 0.65rem 2.8rem !important;
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+			font-size: 0.98rem !important;
+			line-height: 1.4 !important;
+			border-radius: 0.85rem !important;
+			border: 1.5px solid #cbd5e1 !important;
+			background-color: #f8fafc !important;
+			color: #0f172a !important;
+			box-shadow: none !important;
+			outline: none !important;
+			box-sizing: border-box !important;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys:focus {
+			border-color: #0d9488 !important;
+			background-color: #ffffff !important;
+			box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14) !important;
+		}
+
+		.input-icon-wrap:focus-within .field-icon {
+			color: #0d9488;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys[readonly] {
+			background-color: #f1f5f9 !important;
+			color: #475569 !important;
+			border-color: #e2e8f0 !important;
+			cursor: not-allowed;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-liquido {
+			font-weight: 700 !important;
+			font-size: 1.05rem !important;
+			font-variant-numeric: tabular-nums;
+			color: #064e3b !important;
+			background-color: #f0fdf4 !important;
+			border-color: #bbf7d0 !important;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-liquido:focus {
+			background-color: #ffffff !important;
+			border-color: #0d9488 !important;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-money {
+			font-weight: 600 !important;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.helper-text {
+			display: block;
+			width: 100%;
+			font-size: 0.76rem;
+			color: #475569;
+			margin-top: 0.35rem;
+			line-height: 1.35;
+		}
+
+		/* Barra de Ações Inferior Mobile-First */
+		.actions-footer {
+			border-top: 1px dashed #cbd5e1;
+			margin-top: 1.4rem;
+			padding-top: 1.2rem;
+		}
+
+		.actions-label {
+			display: block;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+			color: #475569;
+			margin-bottom: 0.75rem;
+		}
+
+		.actions-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 0.75rem;
+		}
+
+		@media (min-width: 576px) {
+			.actions-grid {
+				grid-template-columns: 1fr 1fr;
+			}
+		}
+
+		.btn-sys {
+			width: 100%;
+			min-height: 50px;
+			border-radius: 0.9rem;
+			font-size: 0.95rem;
+			font-weight: 600;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.5rem;
+			padding: 0.7rem 1.25rem;
+			text-decoration: none;
+			cursor: pointer;
+			transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+		}
+
+		.btn-sys:active {
+			transform: scale(0.98);
+		}
+
+		.btn-sys-home {
+			background-color: #ecfdf5;
+			border: 1.5px solid #a7f3d0;
+			color: #065f46;
+		}
+
+		.btn-sys-home:hover {
+			background-color: #d1fae5;
+			border-color: #6ee7b7;
+			color: #043927;
+		}
+
+		.btn-sys-primary {
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border: 1.5px solid #0d9488;
+			color: #ffffff;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28);
+		}
+
+		.btn-sys-primary:hover {
+			background: linear-gradient(135deg, #043927 0%, #0f766e 100%);
+			color: #ffffff;
+			box-shadow: 0 10px 24px rgba(13, 148, 136, 0.36);
+		}
+
+		/* Modal na raiz do body (z-index acima do backdrop) */
+		#modalExemplo {
+			z-index: 2050 !important;
+		}
+
+		.modal-backdrop {
+			z-index: 2040 !important;
+		}
+
+		.modal-content-sys {
+			border-radius: 1.25rem;
+			border: 1px solid #e2e8f0;
+			background-color: #ffffff;
+			box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+			overflow: hidden;
+		}
+	</style>
+
+	<!-- Nav Bar -->
+	<header class="nav-wrapper">
+		<nav th:replace="~{navfragment:: nav }"></nav>
+	</header>
+
+	<main class="sys-main">
+		<section class="sys-card" aria-labelledby="titulo-receita">
+
+			<!-- Cabeçalho Hero -->
+			<div class="card-hero">
+				<div class="hero-left">
+					<div class="hero-icon-badge" aria-hidden="true">
+						<span class="material-symbols-outlined" style="font-size: 30px;">trending_up</span>
+					</div>
+					<div>
+						<span class="card-kicker">Entradas Financeiras</span>
+						<h1 id="titulo-receita" class="card-title-sys">Cadastro de Receitas</h1>
+						<p class="card-subtitle-sys">Registe salários, férias, rendimentos e valores líquidos recebidos</p>
+					</div>
 				</div>
-			</div>			
+
+				<div>
+					<span class="soft-pill" th:if="${receita.cdReceita==null}">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px;">add_circle</span>
+						<span>Nova Receita</span>
+					</span>
+					<span class="soft-pill" th:if="${receita.cdReceita!=null}">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px;">edit</span>
+						<span th:text="'Editando #' + ${receita.cdReceita}">Editando</span>
+					</span>
+				</div>
+			</div>
+
+			<!-- Mensagem superior (${menssagen}) -->
+			<p class="alert-sys-info" th:if="${menssagen}" th:text="${menssagen}"></p>
+
+			<!-- Formulário de Receita -->
+			<form method="post" action="/receita/salvar" id="formReceita">
+
+				<!-- Bloco 1: Identificação e Data -->
+				<div class="form-section-box">
+					<div class="section-header-label">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">description</span>
+						<span>Identificação e Recebimento</span>
+					</div>
+
+					<div class="fields-grid">
+						<!-- ID (exibido apenas quando cdReceita != null) -->
+						<div class="field-cell span-3" th:if="${receita.cdReceita!=null}">
+							<label class="form-label-sys" th:if="${receita.cdReceita!=null}" for="id">ID</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">tag</span>
+								<input type="text"
+									   class="form-control-sys"
+									   id="id"
+									   th:value="${receita.cdReceita}"
+									   th:if="${receita.cdReceita!=null}"
+									   name="cdReceita"
+									   readonly="readonly" />
+							</div>
+							<div id="codigo" th:if="${receita.cdReceita!=null}" class="helper-text">Código da Receita</div>
+						</div>
+
+						<!-- Descrição -->
+						<div th:class="${receita.cdReceita!=null} ? 'field-cell span-9' : 'field-cell span-7'">
+							<label class="form-label-sys" for="descricao">Descrição</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">edit_note</span>
+								<input type="text"
+									   class="form-control-sys"
+									   th:value="${receita.dsReceita}"
+									   id="descricao"
+									   name="dsReceita"
+									   placeholder="Ex: Salário, férias, etc." />
+							</div>
+							<div id="ds" class="helper-text">Descrição da Receita ex: Salário, férias, etc.</div>
+						</div>
+
+						<!-- Data -->
+						<div th:class="${receita.cdReceita!=null} ? 'field-cell span-12' : 'field-cell span-5'">
+							<label class="form-label-sys" for="data">Data *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">event</span>
+								<input type="datetime-local"
+									   class="form-control-sys"
+									   id="data"
+									   th:value="${receita.dtRecebimento}"
+									   name="dtRecebimento"
+									   required="required" />
+							</div>
+							<div class="helper-text" id="dt">Informe a data do Recebimento</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Bloco 2: Composição de Valores -->
+				<div class="form-section-box" style="margin-bottom: 0;">
+					<div class="section-header-label">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">payments</span>
+						<span>Valores e Descontos</span>
+					</div>
+
+					<div class="fields-grid">
+						<!-- Valor Bruto -->
+						<div class="field-cell span-4">
+							<label class="form-label-sys" for="salbruto">Valor Bruto</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">account_balance_wallet</span>
+								<input type="numeric"
+									   inputmode="decimal"
+									   class="form-control-sys form-control-money"
+									   th:value="${receita.salBruto}"
+									   id="salbruto"
+									   name="salBruto"
+									   placeholder="0,00" />
+							</div>
+							<div id="salariBruto" class="helper-text">Informe o valor bruto</div>
+						</div>
+
+						<!-- Desconto -->
+						<div class="field-cell span-4">
+							<label class="form-label-sys" for="desc">Desconto</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">remove_circle_outline</span>
+								<input type="text"
+									   inputmode="decimal"
+									   class="form-control-sys form-control-money"
+									   th:value="${receita.desconto}"
+									   id="desc"
+									   name="desconto"
+									   placeholder="0,00" />
+							</div>
+							<div id="desconto" class="helper-text">Informe o valor do desconto</div>
+						</div>
+
+						<!-- Valor Líquido -->
+						<div class="field-cell span-4">
+							<label class="form-label-sys" for="salliquido">Valor Liquido</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">attach_money</span>
+								<input type="text"
+									   inputmode="decimal"
+									   class="form-control-sys form-control-liquido"
+									   th:value="${receita.salLiquido}"
+									   id="salliquido"
+									   name="salLiquido"
+									   placeholder="0,00" />
+							</div>
+							<div id="salarioliq" class="helper-text">Informe o valor líquido</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Barra de Ações Inferior -->
+				<div class="actions-footer">
+					<span class="actions-label">Navegação e Confirmação</span>
+					<div class="actions-grid">
+						<a href="/" class="btn-sys btn-sys-home">
+							<span class="material-symbols-outlined" aria-hidden="true">home</span>
+							<span>Home</span>
+						</a>
+
+						<button type="button" id="btnAbrirModalReceita" class="btn-sys btn-sys-primary">
+							<span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+							<span>Salvar</span>
+						</button>
+					</div>
+				</div>
+
+				<!-- Alerta de Retorno (${mensagem}) -->
+				<div class="alert-sys-primary mt-3" role="alert" th:if="${mensagem!=null}">
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 20px; color: #0d9488;">check_circle</span>
+					<span th:text="${mensagem}">Mensagem</span>
+				</div>
+
+			</form>
+		</section>
+	</main>
+
+	<!-- Modal de Confirmação posicionada estritamente na raiz do body -->
+	<div class="modal fade" id="modalExemplo" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered" role="document">
+			<div class="modal-content modal-content-sys">
+				<div class="modal-header" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+					<h5 class="modal-title" id="exampleModalLabel"
+						style="font-weight: 700; color: #064e3b; display: flex; align-items: center; gap: 0.45rem;">
+						<span class="material-symbols-outlined" style="color: #0d9488;">task_alt</span>
+						<span>Salvar</span>
+					</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+				</div>
+				<div class="modal-body" style="padding: 1.3rem 1.25rem; font-size: 0.95rem; color: #0f172a;">
+					Deseja realmente salvar esta receita?
+				</div>
+				<div class="modal-footer" style="background: #f8fafc; border-top: 1px solid #e2e8f0;">
+					<button type="button"
+							class="btn btn-secondary"
+							style="border-radius: 0.8rem; min-height: 44px; font-weight: 600;"
+							data-bs-dismiss="modal">
+						Fechar
+					</button>
+					<button type="submit"
+							form="formReceita"
+							class="btn btn-primary"
+							style="border-radius: 0.8rem; min-height: 44px; font-weight: 600; background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%); border-color: #0d9488;">
+						Salvar
+					</button>
+				</div>
+			</div>
 		</div>
 	</div>
-<!-- Imports do Java Script do bootstrap -->	
- <!-- Script necessário para o funcionamento da NavBar-->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
-<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
-<!-- Icons -->
-<script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
-<script>
-  feather.replace()
-</script>	
+	<!-- Fim da modal -->
+
+	<!-- Icons -->
+	<script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
+	<script>
+		if (typeof feather !== 'undefined') {
+			feather.replace();
+		}
+
+		document.addEventListener('DOMContentLoaded', function () {
+			const btnAbrirModal = document.getElementById('btnAbrirModalReceita');
+			const formReceita = document.getElementById('formReceita');
+			const modalEl = document.getElementById('modalExemplo');
+
+			if (btnAbrirModal && formReceita && modalEl) {
+				btnAbrirModal.addEventListener('click', function () {
+					if (!formReceita.checkValidity()) {
+						formReceita.reportValidity();
+						return;
+					}
+					if (window.bootstrap && window.bootstrap.Modal) {
+						window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+					}
+				});
+			}
+		});
+	</script>
 </body>
 </html>
