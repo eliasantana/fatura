@@ -1,263 +1,844 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
- <head th:replace="~{fragmento :: head('Logs - Lista') }">
-<meta charset="UTF-8">
-<title>Insert title here</title>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
 
+<head th:replace="~{fragmento :: head('Logs - Lista') }">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Extrato de Lançamentos</title>
 </head>
-<body>
-	<!-- Nav Bar -->
-    <nav th:replace="~{navfragment:: nav }"></nav>
-	
-	<div class="row">
-		<div style="text-align: right;" class="mt-2">
-			<img th:src="|/getimagem|" width="100px" height="100px">
-		</div>
-		<div style="text-align: center;">
-			<h3 th:text="${competencia}">Relatório de Despesas - Competência</h3>
-		</div>
-		 
-		<div class="col-8 ml-5">
-		</div>
-	</div>
 
-<form action="/extrato/financeiro/">
-	<div class="container ml-1 mb-3 mt-3" style="width: 100%;">
-		<div class="row">
-			<div class="col">
-					<label class="form-label">Competência</label> 
-					<select class="form-select" id="mesano" name="mesAno" required="required">
-							<option value="0">Nenhum</option>
-							<option value="01">Janeiro</option>
-							<option value="02">Fevereiro</option>
-							<option value="03">Março</option>
-							<option value="04">Abril</option>
-							<option value="05">Maio</option>
-							<option value="06">Junho</option>
-							<option value="07">Julho</option>
-							<option value="08">Agosto</option>
-							<option value="09">Setembro</option>
-							<option value="10">Outubro</option>
-							<option value="11">Novembro</option>
-							<option value="12">Dezembro</option>				
-					</select>
+<body class="sysfatura-body">
+	<style type="text/css">
+		body.sysfatura-body,
+		body.sysfatura-body * {
+			box-sizing: border-box;
+		}
+
+		body.sysfatura-body {
+			min-height: 100dvh;
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			background-color: var(--sys-bg-pagina, #f1f5f9);
+			background-image:
+				radial-gradient(circle at top right, rgba(13, 148, 136, 0.14), transparent 46%),
+				radial-gradient(circle at bottom left, rgba(6, 78, 59, 0.10), transparent 46%);
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			color: var(--sys-texto-principal, #0f172a);
+		}
+
+		.nav-wrapper {
+			width: 100%;
+			position: relative;
+			z-index: 20;
+		}
+
+		.sys-main {
+			flex: 1;
+			width: 100%;
+			max-width: 1240px;
+			margin: 0 auto;
+			padding: 1.25rem 0.9rem 2.75rem;
+		}
+
+		@media (min-width: 768px) {
+			.sys-main {
+				padding: 2rem 1.5rem 3rem;
+			}
+		}
+
+		/* Cabeçalho Hero */
+		.hero-surface {
+			background: #ffffff;
+			border-radius: 1.35rem;
+			padding: 1.35rem 1.15rem;
+			box-shadow: 0 14px 34px rgba(6, 78, 59, 0.08);
+			border: 1px solid rgba(13, 148, 136, 0.18);
+			margin-bottom: 1.25rem;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			gap: 0.95rem;
+		}
+
+		@media (min-width: 640px) {
+			.hero-surface {
+				flex-direction: row;
+				justify-content: space-between;
+				text-align: left;
+				padding: 1.65rem 1.85rem;
+			}
+		}
+
+		.hero-left {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.9rem;
+		}
+
+		@media (min-width: 640px) {
+			.hero-left {
+				flex-direction: row;
+			}
+		}
+
+		.hero-icon-badge {
+			width: 58px;
+			height: 58px;
+			min-width: 58px;
+			border-radius: 1rem;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			color: #ffffff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.25);
+		}
+
+		.card-kicker {
+			display: block;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: #0d9488;
+		}
+
+		.page-title-sys {
+			font-size: 1.45rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0.12rem 0 0 0;
+			line-height: 1.2;
+		}
+
+		.page-subtitle-sys {
+			font-size: 0.85rem;
+			color: #475569;
+			margin: 0.2rem 0 0 0;
+		}
+
+		.hero-avatar-box {
+			width: 72px;
+			height: 72px;
+			border-radius: 1rem;
+			padding: 3px;
+			background: linear-gradient(135deg, #064e3b 0%, #14b8a6 100%);
+			box-shadow: 0 6px 16px rgba(13, 148, 136, 0.22);
+			flex-shrink: 0;
+		}
+
+		.hero-avatar-box img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			border-radius: 0.82rem;
+			background: #ffffff;
+			display: block;
+		}
+
+		/* Cartão de Filtros */
+		.filter-surface-sys {
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 1.35rem;
+			padding: 1.35rem 1.15rem;
+			box-shadow: 0 10px 26px rgba(15, 23, 42, 0.04);
+			margin-bottom: 1.35rem;
+		}
+
+		@media (min-width: 576px) {
+			.filter-surface-sys {
+				padding: 1.55rem 1.75rem;
+			}
+		}
+
+		.section-header-label {
+			display: flex;
+			align-items: center;
+			gap: 0.45rem;
+			font-size: 0.74rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			color: #0d9488;
+			padding-bottom: 0.75rem;
+			margin-bottom: 1.1rem;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		.filter-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 1rem;
+			align-items: end;
+		}
+
+		@media (min-width: 768px) {
+			.filter-grid {
+				grid-template-columns: repeat(12, minmax(0, 1fr));
+				gap: 1.15rem;
+			}
+
+			.col-mes { grid-column: span 4; }
+			.col-ano { grid-column: span 3; }
+			.col-tipo { grid-column: span 3; }
+			.col-btn { grid-column: span 2; }
+		}
+
+		.field-cell {
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			min-width: 0;
+		}
+
+		.form-label-sys {
+			display: block;
+			font-size: 0.84rem;
+			font-weight: 600;
+			color: #0f172a;
+			margin-bottom: 0.4rem;
+		}
+
+		.input-icon-wrap {
+			position: relative;
+			display: block;
+			width: 100%;
+		}
+
+		.field-icon {
+			position: absolute;
+			left: 0.9rem;
+			top: 50%;
+			transform: translateY(-50%);
+			color: #475569;
+			font-size: 1.2rem;
+			pointer-events: none;
+			z-index: 4;
+			transition: color 0.2s ease;
+		}
+
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys {
+			display: block !important;
+			width: 100% !important;
+			min-width: 100% !important;
+			max-width: 100% !important;
+			height: 50px !important;
+			min-height: 50px !important;
+			margin: 0 !important;
+			padding: 0.65rem 2.3rem 0.65rem 2.75rem !important;
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+			font-size: 0.96rem !important;
+			border-radius: 0.85rem !important;
+			border: 1.5px solid #cbd5e1 !important;
+			background-color: #f8fafc !important;
+			color: #0f172a !important;
+			box-shadow: none !important;
+			outline: none !important;
+			box-sizing: border-box !important;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+		}
+
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys:focus {
+			border-color: #0d9488 !important;
+			background-color: #ffffff !important;
+			box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14) !important;
+		}
+
+		.input-icon-wrap:focus-within .field-icon {
+			color: #0d9488;
+		}
+
+		.btn-sys-filter {
+			width: 100%;
+			min-height: 50px;
+			border-radius: 0.85rem;
+			font-size: 0.94rem;
+			font-weight: 700;
+			padding: 0.65rem 1.15rem;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border: 1.5px solid #0d9488;
+			color: #ffffff;
+			box-shadow: 0 8px 18px rgba(13, 148, 136, 0.25);
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.45rem;
+			cursor: pointer;
+			transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+		}
+
+		.btn-sys-filter:hover {
+			background: linear-gradient(135deg, #043927 0%, #0f766e 100%);
+			color: #ffffff;
+		}
+
+		.btn-sys-filter:active {
+			transform: scale(0.98);
+		}
+
+		/* Cartões de Tabela e Gráficos */
+		.surface-card-sys {
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 1.35rem;
+			padding: 1.35rem 1.1rem 1.55rem;
+			box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+			margin-bottom: 1.35rem;
+		}
+
+		@media (min-width: 576px) {
+			.surface-card-sys {
+				padding: 1.65rem 1.75rem;
+			}
+		}
+
+		/* Tabela Principal DataTables (#lancamentos) */
+		#lancamentos {
+			width: 100% !important;
+			margin-top: 0.6rem !important;
+			border-collapse: separate;
+			border-spacing: 0;
+		}
+
+		#lancamentos thead th {
+			background-color: #f8fafc;
+			color: #064e3b;
+			font-size: 0.76rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			padding: 0.85rem 0.75rem;
+			border-top: 1px solid #e2e8f0;
+			border-bottom: 2px solid #cbd5e1;
+			white-space: nowrap;
+		}
+
+		#lancamentos tbody td {
+			padding: 0.85rem 0.75rem;
+			font-size: 0.9rem;
+			color: #0f172a;
+			vertical-align: middle;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		#lancamentos tbody td:nth-child(1) {
+			font-weight: 700;
+			color: #475569;
+			font-variant-numeric: tabular-nums;
+		}
+
+		#lancamentos tbody td:nth-child(2) {
+			font-weight: 600;
+		}
+
+		#lancamentos tbody td:nth-child(3) {
+			text-align: right;
+			font-weight: 800;
+			color: #064e3b;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+		}
+
+		#lancamentos tbody tr:hover {
+			background-color: #f0fdf4 !important;
+		}
+
+		/* Controles e Paginação DataTables Bootstrap 5 */
+		.dataTables_wrapper .dataTables_filter input,
+		.dataTables_wrapper .dataTables_length select {
+			border: 1.5px solid #cbd5e1;
+			border-radius: 0.7rem;
+			padding: 0.4rem 0.7rem;
+			font-size: 0.86rem;
+			background-color: #f8fafc;
+			min-height: 40px;
+		}
+
+		.dataTables_wrapper .dataTables_filter input:focus,
+		.dataTables_wrapper .dataTables_length select:focus {
+			outline: none;
+			border-color: #0d9488;
+			background-color: #ffffff;
+			box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+		}
+
+		.dataTables_wrapper .dataTables_info,
+		.dataTables_wrapper .dataTables_paginate {
+			font-size: 0.84rem;
+			margin-top: 0.9rem;
+			color: #475569;
+		}
+
+		.dataTables_wrapper .pagination {
+			gap: 0.25rem;
+			flex-wrap: wrap;
+			justify-content: flex-end;
+		}
+
+		.dataTables_wrapper .pagination .page-link {
+			color: #064e3b;
+			border-color: #cbd5e1;
+			border-radius: 0.6rem !important;
+			padding: 0.42rem 0.78rem;
+			font-weight: 600;
+			font-size: 0.84rem;
+			transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+		}
+
+		.dataTables_wrapper .pagination .page-link:hover {
+			background-color: #ecfdf5;
+			border-color: #0d9488;
+			color: #064e3b;
+		}
+
+		.dataTables_wrapper .pagination .page-item.active .page-link {
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border-color: #0d9488;
+			color: #ffffff;
+			box-shadow: 0 4px 10px rgba(13, 148, 136, 0.25);
+		}
+
+		.dataTables_wrapper .pagination .page-item.disabled .page-link {
+			color: #94a3b8;
+			background-color: #f8fafc;
+			border-color: #e2e8f0;
+		}
+
+		/* Grade de Cards de Totalização (Categoria e Forma de Pagamento) */
+		.summary-cards-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+			gap: 0.85rem;
+			width: 100%;
+		}
+
+		.summary-kpi-card {
+			background-color: #f8fafc;
+			border: 1px solid #e2e8f0;
+			border-radius: 0.95rem;
+			padding: 0.9rem 1rem;
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+			transition: border-color 0.15s ease, background-color 0.15s ease;
+		}
+
+		.summary-kpi-card:hover {
+			background-color: #f0fdf4;
+			border-color: #a7f3d0;
+		}
+
+		.summary-kpi-label {
+			display: block;
+			font-size: 0.74rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.03em;
+			color: #475569;
+			margin-bottom: 0.3rem;
+			word-break: break-word;
+		}
+
+		.summary-kpi-value {
+			font-size: 1.08rem;
+			font-weight: 800;
+			color: #064e3b;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.summary-kpi-card.is-total {
+			background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+			border: 1.5px solid #6ee7b7;
+		}
+
+		.summary-kpi-card.is-total .summary-kpi-label {
+			color: #065f46;
+		}
+
+		.summary-kpi-card.is-total .summary-kpi-value {
+			font-size: 1.15rem;
+			color: #064e3b;
+		}
+
+		/* Tabela de Contas Cadastradas */
+		.accounts-table-sys {
+			width: 100%;
+			border-collapse: separate;
+			border-spacing: 0;
+		}
+
+		.accounts-table-sys thead th {
+			background-color: #f8fafc;
+			color: #064e3b;
+			font-size: 0.76rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			padding: 0.8rem 0.85rem;
+			border-top: 1px solid #e2e8f0;
+			border-bottom: 2px solid #cbd5e1;
+		}
+
+		.accounts-table-sys tbody td {
+			padding: 0.85rem 0.85rem;
+			font-size: 0.92rem;
+			color: #0f172a;
+			border-bottom: 1px solid #f1f5f9;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.accounts-table-sys tbody tr:last-child td {
+			background-color: #ecfdf5;
+			color: #064e3b;
+			border-top: 2px solid #a7f3d0;
+			border-bottom: 1px solid #a7f3d0;
+			font-size: 0.98rem;
+		}
+
+		.btn-sys-accounts {
+			min-height: 46px;
+			padding: 0.6rem 1.25rem;
+			border-radius: 0.85rem;
+			font-size: 0.9rem;
+			font-weight: 700;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border: 1.5px solid #0d9488;
+			color: #ffffff;
+			box-shadow: 0 6px 16px rgba(13, 148, 136, 0.22);
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.45rem;
+			text-decoration: none;
+			margin-top: 1rem;
+			transition: transform 0.15s ease, background-color 0.2s ease;
+		}
+
+		.btn-sys-accounts:hover {
+			background: linear-gradient(135deg, #043927 0%, #0f766e 100%);
+			color: #ffffff;
+		}
+
+		.btn-sys-accounts:active {
+			transform: scale(0.98);
+		}
+	</style>
+
+	<!-- Nav Bar -->
+	<header class="nav-wrapper">
+		<nav th:replace="~{navfragment:: nav }"></nav>
+	</header>
+
+	<main class="sys-main">
+
+		<!-- Cabeçalho Hero -->
+		<section class="hero-surface" aria-labelledby="titulo-extrato">
+			<div class="hero-left">
+				<div class="hero-icon-badge" aria-hidden="true">
+					<span class="material-symbols-outlined" style="font-size: 30px;">receipt_long</span>
+				</div>
+				<div>
+					<span class="card-kicker">Extrato Financeiro</span>
+					<h1 id="titulo-extrato" class="page-title-sys" th:text="${competencia}">Relatório de Despesas - Competência</h1>
+					<p class="page-subtitle-sys">Análise detalhada por categoria, forma de pagamento e saldos bancários</p>
+				</div>
 			</div>
-			<div class="col">
-					<label class="form-label">Ano de Lançamento</label> 
-					<select class="form-select" id="anolancamento" name="anolancamento" required="required">
-							<option th:each="ano: ${anosLancamento} " th:text="${ano.ano}"></option>							
-					</select>
-			</div>	
-			<div class="col">
-					<label class="form-label">Tipo de Relatório</label> 
-					<select class="form-select" id="tprelatorio" name="tprelatorio">
-							<option value="M" selected="selected">Mensal</option>
-							<option value="A">Anual</option>
-					</select>
-			</div>			
-			<div class="col">
-						<button type="submit" class="btn btn-primary mt-4">
-							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
-							  <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
-							</svg>	
-							Filtrar
-						</button>	
+
+			<div class="hero-avatar-box">
+				<img th:src="|/getimagem|" alt="Logotipo SysFatura" width="100" height="100" />
 			</div>
-		</div>	
-	</div>
-</form>	
-	<div class="row">
-		<div class="col ml-3 mr-3">
-			<table class="table table-striped table-hover" id="lancamentos">
-			<thead>
-					<th scope="col" >Código</th>
-					<th scope="col">Descrição</th>
-					<th scope="col" style="text-align: right;">Valor</th>
-					<th scope="col" >Forma de Pagamento</th>
-					<th scope="col" >Tipo de Lançamento</th>											
-				</thead>
-				<tbody>
-					<tr th:each="lancamento : ${lcto}">
-						<td th:text="${lancamento.cdLancamento}"></td>
-						<td th:text="${lancamento.dsLancamento}"></td>
-						<td th:text="${#numbers.formatDecimal(lancamento.vlPago,1,2,'COMMA')}" style="text-align: right;"></td>
-						<td th:text="${lancamento.formaDePagamento.descricao}"></td>
-						<td th:text="${lancamento.tipoLancamento.dsTipoLancamento}"></td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-	</div>
-	
-	<div class="row">
-		<div class="col">
-			<table class="table table-striped table-hover" id="categorias" style="width: 95%">
-				<th>Totalização por Categoria</th>
-				<tr>
-					<td th:each="totalizacao : ${totalizacao}" th:text="${totalizacao}"></td>
-					<td th:text="Total"></td>
-				</tr>
-				<tr >						
-					<td th:each="valores : ${valores}" th:text="${#numbers.formatDecimal(valores,1,2,'COMMA')}"></td>				
-					<td th:text="${total}">0,00</td>			
-				</tr>
-			</table>
-		</div> 		
-	</div>
-	<!-- Totalização de Despesas por Forma de Pagamento -->
-	<div class="row">
-		<div class="col">
-			<table class="table table-striped table-hover" id="formapagto" style="width: 95%">
-				<th>Totalização por Forma de Pagamento</th>
-				<tr>
-					<td th:each="keytotalformapagto : ${keytotalformapagto}" th:text="${keytotalformapagto}"></td>
-					<td th:text="Total"></td>
-				</tr>
-				<tr >						
-					<td th:each="valorTotalformapagto : ${valorTotalformapagto}" th:text="${#numbers.formatDecimal(valorTotalformapagto,1,2,'COMMA')}"></td>				
-					<td th:text="${total}">0,00</td>				
-				</tr>
-			</table>
-		</div> 		
-	</div>
-		<div class="row">
-			<div class="col">
-				<div id="grupoDespesa" style="width:100%;height:500 px;"></div>	
+		</section>
+
+		<!-- Filtros de Competência -->
+		<section class="filter-surface-sys" aria-label="Filtros do Extrato">
+			<div class="section-header-label">
+				<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">filter_alt</span>
+				<span>Parâmetros de Consulta</span>
 			</div>
-		</div>
-		<div class="row">	
-			<div class="col">
-				<div class="card">
-					  <h5 class="card-header">Contas Cadastradas</h5>
-					  <div class="card-body">
-					    <h5 class="card-title"></h5>
-					        <table style="width: 100%">
-						        <thead>
-						        	<th>Conta</th>
-						        	<th style="text-align: right;">Saldo</th>
-						        </thead>
-						        <tbody>							        
-						        	<tr th:each="contas : ${contas}">
-						        		<td th:text="${contas.dsConta}+ ' - ' + ${contas.nrConta}" ></td>
-						        		<td th:text="${#numbers.formatDecimal(contas.saldo,1,2,'COMMA')}" style="text-align: right;"></td>											        	
-						        	</tr>
-						        	<tr>
-						        		<td style="font-weight: bold;">Total</td>
-						        		<td th:text="${#numbers.formatDecimal(saldoGeral,1,2,'COMMA')}" style="text-align: right; font-weight: bold;"></td>
-						        	</tr>
-						        </tbody>						        
-					        </table>
-					        <p>	
-					    <a href="/conta/listar" class="btn btn-primary mt-2">Ir para Contas</a>
-					  </div>
+
+			<form action="/extrato/financeiro/">
+				<div class="filter-grid">
+					<div class="field-cell col-mes">
+						<label class="form-label-sys" for="mesano">Competência *</label>
+						<div class="input-icon-wrap">
+							<span class="material-symbols-outlined field-icon" aria-hidden="true">calendar_month</span>
+							<select class="form-select form-select-sys" id="mesano" name="mesAno" required="required">
+								<option value="0">Nenhum</option>
+								<option value="01">Janeiro</option>
+								<option value="02">Fevereiro</option>
+								<option value="03">Março</option>
+								<option value="04">Abril</option>
+								<option value="05">Maio</option>
+								<option value="06">Junho</option>
+								<option value="07">Julho</option>
+								<option value="08">Agosto</option>
+								<option value="09">Setembro</option>
+								<option value="10">Outubro</option>
+								<option value="11">Novembro</option>
+								<option value="12">Dezembro</option>
+							</select>
+						</div>
 					</div>
+
+					<div class="field-cell col-ano">
+						<label class="form-label-sys" for="anolancamento">Ano de Lançamento *</label>
+						<div class="input-icon-wrap">
+							<span class="material-symbols-outlined field-icon" aria-hidden="true">event</span>
+							<select class="form-select form-select-sys" id="anolancamento" name="anolancamento" required="required">
+								<option th:each="ano: ${anosLancamento} " th:text="${ano.ano}"></option>
+							</select>
+						</div>
+					</div>
+
+					<div class="field-cell col-tipo">
+						<label class="form-label-sys" for="tprelatorio">Tipo de Relatório</label>
+						<div class="input-icon-wrap">
+							<span class="material-symbols-outlined field-icon" aria-hidden="true">analytics</span>
+							<select class="form-select form-select-sys" id="tprelatorio" name="tprelatorio">
+								<option value="M" selected="selected">Mensal</option>
+								<option value="A">Anual</option>
+							</select>
+						</div>
+					</div>
+
+					<div class="field-cell col-btn">
+						<button type="submit" class="btn-sys-filter">
+							<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 20px;">search</span>
+							<span>Filtrar</span>
+						</button>
+					</div>
+				</div>
+			</form>
+		</section>
+
+		<!-- Tabela de Lançamentos -->
+		<section class="surface-card-sys" aria-label="Lançamentos da Competência">
+			<div class="section-header-label">
+				<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">table_rows</span>
+				<span>Lançamentos Detalhados</span>
 			</div>
-		</div>	
-</script>
- 	 <!-- Script necessário para o funcionamento da NavBar-->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
-	<!-- Necessário para execução dos ícones feather-->
-    <script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
+
+			<div class="table-responsive">
+				<table class="table table-striped table-hover" id="lancamentos">
+					<thead>
+						<tr>
+							<th scope="col">Código</th>
+							<th scope="col">Descrição</th>
+							<th scope="col" style="text-align: right;">Valor</th>
+							<th scope="col">Forma de Pagamento</th>
+							<th scope="col">Tipo de Lançamento</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="lancamento : ${lcto}">
+							<td th:text="${lancamento.cdLancamento}"></td>
+							<td th:text="${lancamento.dsLancamento}"></td>
+							<td th:text="${#numbers.formatDecimal(lancamento.vlPago,1,2,'COMMA')}" style="text-align: right;"></td>
+							<td th:text="${lancamento.formaDePagamento.descricao}"></td>
+							<td th:text="${lancamento.tipoLancamento.dsTipoLancamento}"></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<!-- Totalização por Categoria (Grade Responsiva sem corte horizontal) -->
+		<section class="surface-card-sys" aria-label="Totalização por Categoria" id="categorias">
+			<div class="section-header-label">
+				<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">category</span>
+				<span>Totalização por Categoria</span>
+			</div>
+
+			<div class="summary-cards-grid">
+				<div class="summary-kpi-card" th:each="totalizacao, iterStat : ${totalizacao}">
+					<span class="summary-kpi-label" th:text="${totalizacao}">Categoria</span>
+					<strong class="summary-kpi-value"
+							th:text="${#numbers.formatDecimal(valores[iterStat.index], 1, 2, 'COMMA')}">0,00</strong>
+				</div>
+
+				<div class="summary-kpi-card is-total">
+					<span class="summary-kpi-label" th:text="Total">Total</span>
+					<strong class="summary-kpi-value" th:text="${total}">0,00</strong>
+				</div>
+			</div>
+		</section>
+
+		<!-- Totalização de Despesas por Forma de Pagamento (Grade Responsiva sem corte horizontal) -->
+		<section class="surface-card-sys" aria-label="Totalização por Forma de Pagamento" id="formapagto">
+			<div class="section-header-label">
+				<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">credit_card</span>
+				<span>Totalização por Forma de Pagamento</span>
+			</div>
+
+			<div class="summary-cards-grid">
+				<div class="summary-kpi-card" th:each="keytotalformapagto, iterStat : ${keytotalformapagto}">
+					<span class="summary-kpi-label" th:text="${keytotalformapagto}">Forma de Pagamento</span>
+					<strong class="summary-kpi-value"
+							th:text="${#numbers.formatDecimal(valorTotalformapagto[iterStat.index], 1, 2, 'COMMA')}">0,00</strong>
+				</div>
+
+				<div class="summary-kpi-card is-total">
+					<span class="summary-kpi-label" th:text="Total">Total</span>
+					<strong class="summary-kpi-value" th:text="${total}">0,00</strong>
+				</div>
+			</div>
+		</section>
+
+		<!-- Gráfico Highcharts: Grupo de Despesas -->
+		<section class="surface-card-sys" aria-label="Gráfico por Tipo de Despesas">
+			<div class="section-header-label">
+				<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">bar_chart</span>
+				<span>Gráfico de Distribuição por Tipo</span>
+			</div>
+
+			<div id="grupoDespesa" style="width: 100%; height: 500px;"></div>
+		</section>
+
+		<!-- Contas Cadastradas -->
+		<section class="surface-card-sys" style="margin-bottom: 0;" aria-labelledby="titulo-contas-cadastradas">
+			<div class="section-header-label">
+				<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">account_balance</span>
+				<span id="titulo-contas-cadastradas">Contas Cadastradas</span>
+			</div>
+
+			<div class="table-responsive">
+				<table class="accounts-table-sys">
+					<thead>
+						<tr>
+							<th>Conta</th>
+							<th style="text-align: right;">Saldo</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="contas : ${contas}">
+							<td th:text="${contas.dsConta}+ ' - ' + ${contas.nrConta}"></td>
+							<td th:text="${#numbers.formatDecimal(contas.saldo,1,2,'COMMA')}" style="text-align: right;"></td>
+						</tr>
+						<tr>
+							<td style="font-weight: bold;">Total</td>
+							<td th:text="${#numbers.formatDecimal(saldoGeral,1,2,'COMMA')}" style="text-align: right; font-weight: bold;"></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<a href="/conta/listar" class="btn-sys-accounts">
+				<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 20px;">account_balance_wallet</span>
+				<span>Ir para Contas</span>
+			</a>
+		</section>
+
+	</main>
+
+	<!-- DataTables 1.13.4 com integração Bootstrap 5 (compatível com fragmento.html) -->
+	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.4/datatables.min.js"></script>
+	<script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
+
 	<script>
-      feather.replace()
-   </script>
-   <!-- Seletor 
-    <script>
-		$('#meses').change(function() {
-		    window.location = $(this).val();
+		if (typeof feather !== 'undefined') {
+			feather.replace();
+		}
+
+		$(document).ready(function () {
+			$('#lancamentos').DataTable({
+				language: {
+					"lengthMenu": "Mostrando _MENU_ registros por página",
+					"zeroRecords": "Nada encontrado",
+					"info": "Mostrando página _PAGE_ de _PAGES_",
+					"infoEmpty": "Nenhum registro disponível",
+					"infoFiltered": "(filtrado de _MAX_ registros no total)",
+					"search": "Pesquisar:",
+					"paginate": {
+						"first": "Primeiro",
+						"last": "Último",
+						"next": "Próximo",
+						"previous": "Anterior"
+					}
+				},
+				columnDefs: [{
+					targets: [0],
+					orderData: [0, 3]
+				}]
+			});
 		});
 	</script>
-	-->
-	<!-- Grupo de Despesas -->
-<script th:inline="javascript">
-	var keyvalor=[[${grupovalues}]];
-	var keygrupos=[[${keygrupodespesa}]];
-	var ano=[[${ano}]];
-	Highcharts.chart('grupoDespesa', {
-	    chart: {
-	        type: 'bar'
-	    },
-	    title: {
-	        text: 'Totalização por tipo de Despesas'
-	    },
-	    subtitle: {
-	        text: 'Despesas da Competência'
-	    },
-	    xAxis: {
-	        categories: keygrupos,
-	        title: {
-	            text: null
-	        }
-	    },
-	    yAxis: {
-	        min: 0,
-	        title: {
-	            text: 'Despesas (R$)',
-	            align: 'high'
-	        },
-	        labels: {
-	            overflow: 'justify'
-	        }
-	    },
-	    tooltip: {
-	        valueSuffix: ' milhares '
-	    },
-	    plotOptions: {
-	        bar: {
-	            dataLabels: {
-	                enabled: true
-	            }
-	        }
-	    },
-	    legend: {
-	        layout: 'vertical',
-	        align: 'right',
-	        verticalAlign: 'top',
-	        x: -40,
-	        y: 80,
-	        floating: true,
-	        borderWidth: 1,
-	        backgroundColor:
-	            Highcharts.defaultOptions.legend.backgroundColor || '#FFFFFF',
-	        shadow: true
-	    },
-	    credits: {
-	        enabled: false
-	    },
-	    series: [{
-	        name: ano,
-	        data: keyvalor
-	    
-	    }]
-	});
 
-</script>
-<!-- Tabela -->
-<!-- Paginação -->
-	<script src="//code.jquery.com/jquery-3.2.1.min.js"></script>
-  	<script src="//cdn.datatables.net/1.10.15/js/jquery.dataTables.min.js"></script>
+	<!-- Grupo de Despesas (Highcharts) -->
+	<script th:inline="javascript">
+		var keyvalor = [[${grupovalues}]];
+		var keygrupos = [[${keygrupodespesa}]];
+		var ano = [[${ano}]];
 
- <script>
-  $(document).ready(function(){
-      $('#lancamentos').DataTable({
-        	"language": {
-                "lengthMenu": "Mostrando _MENU_ registros por página",
-                "zeroRecords": "Nada encontrado",
-                "info": "Mostrando página _PAGE_ de _PAGES_",
-                "infoEmpty": "Nenhum registro disponível",
-                "infoFiltered": "(filtrado de _MAX_ registros no total)"
-                
-            },
-            columnDefs: [ {
-	            targets: [ 0 ],
-	            orderData: [ 0, 3]
-	        }]
-      
-        });
-  });
-</script>  
-
-
-<!-- Fim  do  -->
+		Highcharts.chart('grupoDespesa', {
+			chart: {
+				type: 'bar',
+				backgroundColor: 'transparent'
+			},
+			colors: ['#0d9488'],
+			title: {
+				text: 'Totalização por tipo de Despesas',
+				style: {
+					color: '#064e3b',
+					fontWeight: '800'
+				}
+			},
+			subtitle: {
+				text: 'Despesas da Competência',
+				style: {
+					color: '#475569'
+				}
+			},
+			xAxis: {
+				categories: keygrupos,
+				title: {
+					text: null
+				}
+			},
+			yAxis: {
+				min: 0,
+				title: {
+					text: 'Despesas (R$)',
+					align: 'high'
+				},
+				labels: {
+					overflow: 'justify'
+				}
+			},
+			tooltip: {
+				valueSuffix: ' milhares '
+			},
+			plotOptions: {
+				bar: {
+					borderRadius: 6,
+					dataLabels: {
+						enabled: true
+					}
+				}
+			},
+			legend: {
+				layout: 'vertical',
+				align: 'right',
+				verticalAlign: 'top',
+				x: -40,
+				y: 80,
+				floating: true,
+				borderWidth: 1,
+				backgroundColor:
+					Highcharts.defaultOptions.legend.backgroundColor || '#FFFFFF',
+				shadow: true
+			},
+			credits: {
+				enabled: false
+			},
+			series: [{
+				name: ano,
+				data: keyvalor
+			}]
+		});
+	</script>
 </body>
 </html>
