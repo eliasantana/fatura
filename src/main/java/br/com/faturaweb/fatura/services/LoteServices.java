@@ -3,6 +3,7 @@ package br.com.faturaweb.fatura.services;
 import java.math.BigDecimal;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 
@@ -42,14 +43,25 @@ public BigDecimal totalizaLogProvisao(List<LogProvisao> logProvisaoDaCompetencia
  * @param lotes
  * */	
 
+//public BigDecimal getTotalizaLotes(List<Lote> lotes) {  //remover depois
+//	BigDecimal total = BigDecimal.ZERO;
+//	if (lotes.size() > 0) {
+//		for (Lote lote : lotes) {
+//			total = total.add(lote.getVlSaldo());
+//		}
+//	}
+//	return total;
+//}
+
 public BigDecimal getTotalizaLotes(List<Lote> lotes) {
 	BigDecimal total = BigDecimal.ZERO;
 	if (lotes.size() > 0) {
 		for (Lote lote : lotes) {
-			total = total.add(lote.getVlSaldo());
+			total = total.add(Objects.requireNonNullElse( lote.getVlSaldo(),BigDecimal.ZERO));
 		}
 	}
 	return total;
 }
+
 
 }

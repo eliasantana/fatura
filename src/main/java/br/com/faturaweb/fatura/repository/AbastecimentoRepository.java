@@ -25,11 +25,16 @@ public interface AbastecimentoRepository extends CrudRepository<Abastecimento, L
             "   and v.cd_veiculo=:cdveiculo",nativeQuery = true)
     Optional<Abastecimento> kmMaximo(long cdveiculo);
 
-    @Query(value = "select a.*  from abastecimento a, veiculo v " +
-            " where a.cd_veiculo = v.cd_veiculo " +
-            " and a.km_atual = (select max(km_atual) from abastecimento   where cd_veiculo = v.cd_veiculo) " +
-            " and v.cd_veiculo=:cdveiculo and date_format(dt_abastecimento,'%Y%m' )=date_format(curdate(),'%Y%m' )",nativeQuery = true)
+    @Query(value = " SELECT a.* " +
+            " FROM abastecimento a " +
+            " WHERE a.cd_veiculo = :cdveiculo " +
+            " AND DATE_FORMAT(a.dt_abastecimento,'%Y%m') = " +
+            " DATE_FORMAT(CURDATE(),'%Y%m') " +
+            " ORDER BY a.km_atual DESC " +
+            " LIMIT 1 ",
+    nativeQuery = true)
     Optional<Abastecimento> kmMaximoMes(long cdveiculo);
+    
     @Query(value = "select a.*  from abastecimento a, veiculo v " +
             " where a.cd_veiculo = v.cd_veiculo " +
             " and a.km_atual = (select min(km_atual) from abastecimento   where cd_veiculo = v.cd_veiculo " +

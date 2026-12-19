@@ -1,331 +1,1010 @@
-<!DOCTYPE html >
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel de Controle Veicular - SysFaturaWB</title>
-    
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
-    
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
 
-    <style>
-        :root {
-            --primary-bg: #f4f7f6;
-            --card-bg: #ffffff;
-            --text-main: #333;
-            --sidebar-width: 250px;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--primary-bg);
-            color: var(--text-main);
-            overflow-x: hidden;
-        }
-
-        /* Estilização dos Cards de KPI */
-        .kpi-card {
-            border: none;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            background: var(--card-bg);
-        }
-
-        .kpi-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-        }
-
-        .kpi-icon {
-            font-size: 2.5rem;
-            opacity: 0.8;
-        }
-
-        /* Estilização Geral dos Cards */
-        .main-card {
-            border: none;
-            border-radius: 15px;
-            background: var(--card-bg);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            margin-bottom: 20px;
-        }
-
-        .card-header-custom {
-            background-color: transparent;
-            border-bottom: 1px solid #eee;
-            padding: 1.5rem;
-            font-weight: 600;
-        }
-
-        /* Ajustes para Tabela */
-        table.dataTable thead th {
-            border-bottom: 2px solid #eee !important;
-        }
-
-        /* Responsividade para Gráficos */
-        .chart-container {
-            position: relative;
-            height: 300px;
-            width: 100%;
-        }
-
-        @media (max-width: 768px) {
-            .chart-container {
-                height: 250px;
-            }
-        }
-    </style>
+<head th:replace="~{fragmento :: head('Painel de Controle Veicular - SysFaturaWB') }">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Painel de Controle Veicular - SysFaturaWB</title>
 </head>
-<body>
 
-<div class="container-fluid p-0">
-    <div class="row g-0">
-        
-        <main class="col ps-md-2 pt-2 p-4">
-            
-                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
-                    <h1 class="h2 fw-bold text-primary" th:if="${veiculoselecionado!=null}"  th:text="'Gestão do Abastecimento - '+${veiculoselecionado}">Gestão de Abastecimentos</h1>
-                    <div class="btn-toolbar mb-2 mb-md-0">
-                        <button type="button" class="btn btn-sm btn-outline-secondary">
-                            <i class="bi bi-calendar3 me-2"></i>Exportar Dados
-                        </button>
-                    </div>
-                </div>
+<body class="sysfatura-body">
+	<!-- CSS do DataTables Bootstrap 5 (garante paginação estilizada mesmo se não estiver no fragmento.html) -->
+	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
 
-                <div class="row g-3 mb-4">
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card kpi-card p-3 h-100 border-start border-primary border-4">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div>
-                                    <form action="/abastecimento/atualizar" method="get">
-                                        <h6 class="text-muted text-uppercase fw-semibold mb-1">Veículos</h6>
-                                        <select class="form-select text-muted" name="cd_veiculo" required onchange="this.form.submit()">
-                                            <option value="" selected disabled>Selecione o veículo...</option>
-                                            <option th:each="v : ${veiculos}" th:text="${v.fabricante} + ' - ' +${v.placa}" th:value="${v.cdVeiculo}"></option>
-                                        </select>
-                                    </form>
-                                    <small class="text-muted">Veículos Cadastrados</small>
-                                </div>
-                                <i class="bi bi-speedometer2 text-primary kpi-icon"></i>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Teste -->
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card kpi-card p-3 h-100 border-start border-primary border-4">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div>
-                                    <h6 class="text-muted text-uppercase fw-semibold mb-1">Total Percorrido</h6>
-                                    <h2 class="fw-bold mb-0" th:text="${kmpercorrido}"0.000 km</h2>
-                                </div>
-                                <i class="bi bi-speedometer2 text-primary kpi-icon"></i>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- -->
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card kpi-card p-3 h-100 border-start border-success border-4">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div>
-                                    <h6 class="text-muted text-uppercase fw-semibold mb-1">Consumo Médio (Geral)</h6>
-                                    <h2 class="fw-bold mb-0 text-success" th:text="${consumomediogeral}">00,0 km/l</h2>
-                                </div>
-                                <i class="bi bi-fuel-pump text-success kpi-icon"></i>
-                            </div>
-                        </div>
-                    </div>
+	<style type="text/css">
+		body.sysfatura-body,
+		body.sysfatura-body * {
+			box-sizing: border-box;
+		}
 
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card kpi-card p-3 h-100 border-start border-warning border-4">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div>
-                                    <h6 class="text-muted text-uppercase fw-semibold mb-1">Valor Ult. Abastecimento</h6>
-                                    <h2 class="fw-bold mb-0 text-warning" th:text="${ultimovalorpago}">R$ 0,00</h2>
-                                </div>
-                                <i class="bi bi-currency-dollar text-warning kpi-icon"></i>
-                            </div>
-                        </div>
-                    </div>
+		body.sysfatura-body {
+			min-height: 100dvh;
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			background-color: var(--sys-bg-pagina, #f1f5f9);
+			background-image:
+				radial-gradient(circle at top right, rgba(13, 148, 136, 0.14), transparent 46%),
+				radial-gradient(circle at bottom left, rgba(6, 78, 59, 0.10), transparent 46%);
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			color: var(--sys-texto-principal, #0f172a);
+			overflow-x: hidden;
+		}
 
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card kpi-card p-3 h-100 border-start border-info border-4">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div>
-                                    <h6 class="text-muted text-uppercase fw-semibold mb-1">Consumo Médio (Km/l)</h6>
-                                    <h2 class="fw-bold mb-0 text-info" th:text="${cosumomensal}">0,0 km/l</h2>
-                                </div>
-                                <i class="bi bi-bar-chart-line text-info kpi-icon"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+		.nav-wrapper {
+			width: 100%;
+			position: relative;
+			z-index: 20;
+		}
 
-                <div class="row g-3 mb-4">
-                    <div class="col-lg-8">
-                        <div class="card main-card">
-                            <div class="card-header card-header-custom d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">Evolução da Quilometragem Atual (km)</h5>
-                                <i class="bi bi-info-circle text-muted" data-bs-toggle="tooltip" title="Acompanhamento do hodômetro ao longo do tempo."></i>
-                            </div>
-                            <div class="card-body p-4">
-                                <div style="height: 100%; width: 100%;" id="container">
+		.sys-main {
+			flex: 1;
+			width: 100%;
+			max-width: 1320px;
+			margin: 0 auto;
+			padding: 1.25rem 0.9rem 2.75rem;
+		}
 
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="col-lg-4">
-                        <div class="card main-card h-100">
-                            <div class="card-header card-header-custom">
-                                <h5 class="mb-0">Distribuição do Consumo</h5>
-                            </div>
-                            <div style="height: 100%; width: 100%;">
-                                <div id="evolucao"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+		@media (min-width: 768px) {
+			.sys-main {
+				padding: 2rem 1.5rem 3rem;
+			}
+		}
 
-                <div class="row g-3">
-                    <div class="col-12">
-                        <div class="card main-card">
-                            <div class="card-header card-header-custom d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">Registro Detalhado de Abastecimentos</h5>
-                                <a href="/abastecimento/registrar" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-2"></i>Registrar Abastecimento</a>
-                                <a href="/" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-2"></i>Home</a>
-                            </div>
-                            <div class="card-body p-4">
-                                <div class="table-responsive">
-                                    <table id="abastecimentoTable" class="table table-striped table-hover table-bordered w-100">
-                                        <thead class="table-light">
-                                            <tr>
-                                                <th>#</th>
-                                                <th>Data</th>
-                                                <th>Km Atual</th>
-                                                <th>Litros</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr th:each="ab : ${abastecimentogeral}">
-                                                <td th:text="${ab.cdAbastecimento}"></td>
-                                                <td th:text="${#temporals.format(ab.dtAbastecimento,'dd/MM/yyyy')}"></td>
-                                                <td th:text="${ab.kmAtual}"></td>
-                                                <td th:text="${ab.litros}"></td>
-                                            </tr>
-                                            </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+		/* Cartão Principal / Hero */
+		.sys-hero-card {
+			width: 100%;
+			background: #ffffff;
+			border-radius: 1.35rem;
+			padding: 1.35rem 1.15rem;
+			box-shadow: 0 14px 35px rgba(6, 78, 59, 0.08);
+			border: 1px solid rgba(13, 148, 136, 0.18);
+			margin-bottom: 1.35rem;
+			display: flex;
+			flex-direction: column;
+			gap: 1rem;
+		}
 
-            <footer class="pt-5 my-5 text-muted border-top text-center">
-                SysFaturaWB - Sistema de Gestão Veicular &copy; 2026
-            </footer>
-        </main>
-    </div>
-</div>
+		@media (min-width: 768px) {
+			.sys-hero-card {
+				flex-direction: row;
+				align-items: center;
+				justify-content: space-between;
+				padding: 1.65rem 1.85rem;
+			}
+		}
 
-<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
-<script src="https://code.highcharts.com/highcharts.js"> </script>
+		.hero-left {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			gap: 0.75rem;
+		}
 
-<script th:inline="javascript">
-    var meses=[[${meses}]];
-    var valores=[[${valores}]];
-    var litrosMes=[[${litrosmes}]];
-    Highcharts.chart('container', {
-    chart: {
-        type: 'bar'
-    },
-    title: {
-        text: 'Evolução da Quilometragem x Litros'
-    },
-    subtitle: {
-        text:
-            'Abastecimentos'
-    },
-    xAxis: {
-        categories: meses,
-        crosshair: true,
-        accessibility: {
-            description: 'Countries'
-        }
-    },
-    yAxis: {
-        min: 0,
-        title: {
-            text: 'Kilometragem (Km)'
-        }
-    },
-    tooltip: {
-        valueSuffix: ' (Mes)'
-    },
-    plotOptions: {
-        column: {
-            pointPadding: 0.2,
-            borderWidth: 0
-        }
-    },
-    series: [
-        {
-            name: 'Km Percorridos',
-            data: valores
-        },
-        {
-            name: 'Litros',
-            data: litrosMes
-        }
-    ]
-});
+		@media (min-width: 640px) {
+			.hero-left {
+				flex-direction: row;
+				text-align: left;
+				gap: 1rem;
+			}
+		}
 
+		.hero-icon-badge {
+			width: 56px;
+			height: 56px;
+			min-width: 56px;
+			border-radius: 1rem;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			color: #ffffff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28);
+		}
 
-</script>
-<script th:inline="javascript">
-    var cosumomeses=[[${cosumomeses}]];
-    var consumoLitros=[[${cosumolitros}]];
-    Highcharts.chart('evolucao', {
-        chart: {
-            type: 'line'
-        },
-        title: {
-            text: 'Evolução do Consumo - Litros (MEs)'
-        },
-        subtitle: {
-            text:''
-        },
-        xAxis: {
-            categories: cosumomeses
-        },
-        yAxis: {
-            title: {
-                text: 'Litros (Lt)'
+		.card-kicker {
+			display: inline-block;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: #0d9488;
+			margin-bottom: 0.15rem;
+		}
+
+		.card-title-sys {
+			font-size: 1.38rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0;
+			line-height: 1.25;
+		}
+
+		.card-subtitle-sys {
+			font-size: 0.85rem;
+			color: #475569;
+			margin: 0.2rem 0 0 0;
+		}
+
+		.hero-actions {
+			display: flex;
+			flex-direction: column;
+			gap: 0.6rem;
+		}
+
+		@media (min-width: 576px) {
+			.hero-actions {
+				flex-direction: row;
+				flex-wrap: wrap;
+				justify-content: center;
+			}
+		}
+
+		/* Botões Padronizados */
+		.btn-sys {
+			min-height: 44px;
+			padding: 0.55rem 1.15rem;
+			border-radius: 0.85rem;
+			font-size: 0.88rem;
+			font-weight: 700;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.42rem;
+			text-decoration: none;
+			border: 1.5px solid transparent;
+			cursor: pointer;
+			transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+		}
+
+		.btn-sys:active {
+			transform: scale(0.98);
+		}
+
+		.btn-sys-primary {
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border-color: #0d9488;
+			color: #ffffff;
+			box-shadow: 0 6px 16px rgba(13, 148, 136, 0.24);
+		}
+
+		.btn-sys-primary:hover {
+			background: linear-gradient(135deg, #043927 0%, #0f766e 100%);
+			color: #ffffff;
+		}
+
+		.btn-sys-outline {
+			background-color: #ecfdf5;
+			border-color: #6ee7b7;
+			color: #065f46;
+		}
+
+		.btn-sys-outline:hover {
+			background-color: #d1fae5;
+			color: #043927;
+		}
+
+		.btn-sys-home {
+			background-color: #f1f5f9;
+			border-color: #cbd5e1;
+			color: #334155;
+		}
+
+		.btn-sys-home:hover {
+			background-color: #e2e8f0;
+			color: #0f172a;
+		}
+
+		/* Cartão Seletor de Veículo */
+		.vehicle-filter-card {
+			background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+			border: 1px solid #a7f3d0;
+			border-radius: 1.15rem;
+			padding: 1.15rem 1.25rem;
+			margin-bottom: 1.35rem;
+			box-shadow: 0 8px 24px rgba(6, 78, 59, 0.06);
+			display: flex;
+			flex-direction: column;
+			gap: 0.75rem;
+		}
+
+		@media (min-width: 768px) {
+			.vehicle-filter-card {
+				flex-direction: row;
+				align-items: center;
+				justify-content: space-between;
+				padding: 1.15rem 1.5rem;
+			}
+		}
+
+		.filter-info {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		.filter-icon {
+			width: 42px;
+			height: 42px;
+			min-width: 42px;
+			border-radius: 0.8rem;
+			background-color: #dcfce7;
+			color: #065f46;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.filter-form-wrap {
+			width: 100%;
+		}
+
+		@media (min-width: 768px) {
+			.filter-form-wrap {
+				max-width: 380px;
+			}
+		}
+
+		.select-vehicle-sys {
+			width: 100% !important;
+			height: 48px !important;
+			border-radius: 0.85rem !important;
+			border: 1.5px solid #0d9488 !important;
+			background-color: #ffffff !important;
+			font-weight: 700 !important;
+			font-size: 0.94rem !important;
+			color: #064e3b !important;
+			padding: 0.5rem 2.25rem 0.5rem 0.95rem !important;
+			box-shadow: 0 2px 8px rgba(13, 148, 136, 0.10) !important;
+		}
+
+		.select-vehicle-sys:focus {
+			box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.16) !important;
+			outline: none !important;
+		}
+
+		/* Grid de KPIs */
+		.kpi-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 1rem;
+			margin-bottom: 1.45rem;
+		}
+
+		@media (min-width: 576px) {
+			.kpi-grid {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+		}
+
+		@media (min-width: 1100px) {
+			.kpi-grid {
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 1.15rem;
+			}
+		}
+
+		.kpi-card-sys {
+			background: #ffffff;
+			border-radius: 1.15rem;
+			padding: 1.25rem 1.2rem;
+			border: 1px solid #e2e8f0;
+			box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.85rem;
+			position: relative;
+			overflow: hidden;
+			transition: transform 0.2s ease, box-shadow 0.2s ease;
+		}
+
+		.kpi-card-sys:hover {
+			transform: translateY(-3px);
+			box-shadow: 0 12px 28px rgba(6, 78, 59, 0.10);
+		}
+
+		.kpi-card-sys::before {
+			content: "";
+			position: absolute;
+			left: 0;
+			top: 0;
+			bottom: 0;
+			width: 5px;
+		}
+
+		.kpi-emerald::before { background: #0d9488; }
+		.kpi-forest::before  { background: #059669; }
+		.kpi-amber::before   { background: #d97706; }
+		.kpi-sky::before     { background: #0284c7; }
+
+		.kpi-label {
+			font-size: 0.73rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			color: #64748b;
+			margin-bottom: 0.3rem;
+		}
+
+		.kpi-value {
+			font-size: 1.48rem;
+			font-weight: 800;
+			margin: 0;
+			line-height: 1.15;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.kpi-emerald .kpi-value { color: #064e3b; }
+		.kpi-forest .kpi-value  { color: #059669; }
+		.kpi-amber .kpi-value   { color: #b45309; }
+		.kpi-sky .kpi-value     { color: #0369a1; }
+
+		.kpi-badge-icon {
+			width: 48px;
+			height: 48px;
+			min-width: 48px;
+			border-radius: 0.9rem;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.kpi-emerald .kpi-badge-icon { background: #ecfdf5; color: #0d9488; }
+		.kpi-forest .kpi-badge-icon  { background: #dcfce7; color: #059669; }
+		.kpi-amber .kpi-badge-icon   { background: #fef3c7; color: #d97706; }
+		.kpi-sky .kpi-badge-icon     { background: #e0f2fe; color: #0284c7; }
+
+		/* Grid de Gráficos Highcharts */
+		.charts-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 1.25rem;
+			margin-bottom: 1.45rem;
+		}
+
+		@media (min-width: 992px) {
+			.charts-grid {
+				grid-template-columns: 7fr 5fr;
+			}
+		}
+
+		.panel-card-sys {
+			background: #ffffff;
+			border-radius: 1.25rem;
+			border: 1px solid rgba(13, 148, 136, 0.16);
+			box-shadow: 0 12px 30px rgba(6, 78, 59, 0.06);
+			overflow: hidden;
+			display: flex;
+			flex-direction: column;
+		}
+
+		.panel-header-sys {
+			padding: 1.1rem 1.35rem;
+			border-bottom: 1px solid #f1f5f9;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.75rem;
+			background-color: #ffffff;
+		}
+
+		.panel-title-wrap {
+			display: flex;
+			align-items: center;
+			gap: 0.55rem;
+		}
+
+		.panel-title-sys {
+			font-size: 1.02rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0;
+		}
+
+		.panel-body-sys {
+			padding: 1.15rem 1.25rem 1.35rem;
+			flex: 1;
+		}
+
+		.chart-box-sys {
+			width: 100%;
+			min-height: 310px;
+		}
+
+		/* Tabela Detalhada (#abastecimentoTable) */
+		#abastecimentoTable {
+			width: 100% !important;
+			margin-top: 0.65rem !important;
+			margin-bottom: 0.65rem !important;
+			border-collapse: separate;
+			border-spacing: 0;
+		}
+
+		#abastecimentoTable thead th {
+			background-color: #f8fafc;
+			color: #064e3b;
+			font-size: 0.75rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			padding: 0.85rem 0.85rem;
+			border-top: 1px solid #e2e8f0;
+			border-bottom: 2px solid #cbd5e1;
+			white-space: nowrap;
+		}
+
+		#abastecimentoTable tbody td {
+			padding: 0.85rem 0.85rem;
+			font-size: 0.92rem;
+			color: #0f172a;
+			vertical-align: middle;
+			border-bottom: 1px solid #f1f5f9;
+			font-variant-numeric: tabular-nums;
+		}
+
+		#abastecimentoTable tbody tr:hover {
+			background-color: #f0fdf4 !important;
+		}
+
+		#abastecimentoTable tbody td:nth-child(1) {
+			font-weight: 700;
+			color: #475569;
+		}
+
+		#abastecimentoTable tbody td:nth-child(3) {
+			font-weight: 700;
+			color: #064e3b;
+		}
+
+		#abastecimentoTable tbody td:nth-child(4) {
+			font-weight: 700;
+			color: #0d9488;
+		}
+
+		/* Controles e Paginação DataTables Bootstrap 5 */
+		.dataTables_wrapper .row:first-child {
+			row-gap: 0.65rem;
+			align-items: center;
+			margin-bottom: 0.5rem;
+		}
+
+		.dataTables_wrapper .dataTables_length label,
+		.dataTables_wrapper .dataTables_filter label {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.45rem;
+			font-size: 0.85rem;
+			font-weight: 600;
+			color: #475569;
+		}
+
+		.dataTables_wrapper .dataTables_length select,
+		.dataTables_wrapper .dataTables_filter input {
+			border: 1.5px solid #cbd5e1;
+			border-radius: 0.7rem;
+			padding: 0.38rem 0.75rem;
+			font-size: 0.86rem;
+			background-color: #f8fafc;
+			min-height: 38px;
+			color: #0f172a;
+		}
+
+		.dataTables_wrapper .dataTables_filter input:focus,
+		.dataTables_wrapper .dataTables_length select:focus {
+			outline: none;
+			border-color: #0d9488;
+			background-color: #ffffff;
+			box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+		}
+
+		.dataTables_wrapper .row:last-child {
+			row-gap: 0.75rem;
+			align-items: center;
+			margin-top: 0.75rem;
+		}
+
+		.dataTables_wrapper .dataTables_info {
+			font-size: 0.84rem;
+			font-weight: 500;
+			color: #475569;
+			padding-top: 0.35rem;
+		}
+
+		.dataTables_wrapper .pagination {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.3rem;
+			justify-content: flex-end;
+			margin: 0;
+		}
+
+		@media (max-width: 767px) {
+			.dataTables_wrapper .pagination {
+				justify-content: center;
+			}
+			.dataTables_wrapper .dataTables_info {
+				text-align: center;
+			}
+		}
+
+		.dataTables_wrapper .pagination .page-link {
+			color: #064e3b;
+			background-color: #ffffff;
+			border: 1.5px solid #cbd5e1;
+			border-radius: 0.65rem !important;
+			padding: 0.42rem 0.8rem;
+			font-weight: 700;
+			font-size: 0.84rem;
+			min-height: 38px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			transition: all 0.15s ease;
+		}
+
+		.dataTables_wrapper .pagination .page-link:hover {
+			background-color: #ecfdf5;
+			border-color: #0d9488;
+			color: #064e3b;
+		}
+
+		.dataTables_wrapper .pagination .page-item.active .page-link {
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border-color: #0d9488;
+			color: #ffffff;
+			box-shadow: 0 4px 10px rgba(13, 148, 136, 0.25);
+		}
+
+		.dataTables_wrapper .pagination .page-item.disabled .page-link {
+			background-color: #f8fafc;
+			border-color: #e2e8f0;
+			color: #94a3b8;
+		}
+
+		.sys-footer {
+			margin-top: 1.75rem;
+			padding-top: 1.25rem;
+			border-top: 1px solid #cbd5e1;
+			text-align: center;
+			font-size: 0.84rem;
+			color: #64748b;
+		}
+	</style>
+
+	<!-- Nav Bar -->
+	<header class="nav-wrapper">
+		<nav th:replace="~{navfragment:: nav }"></nav>
+	</header>
+
+	<main class="sys-main">
+
+		<!-- Cabeçalho do Painel -->
+		<section class="sys-hero-card" aria-labelledby="titulo-painel-abastecimento">
+			<div class="hero-left">
+				<div class="hero-icon-badge" aria-hidden="true">
+					<span class="material-symbols-outlined" style="font-size: 30px;">local_gas_station</span>
+				</div>
+				<div>
+					<span class="card-kicker">Telemetria & Eficiência Energética</span>
+					<h1 id="titulo-painel-abastecimento"
+						class="card-title-sys"
+						th:text="${veiculoselecionado!=null} ? 'Gestão do Abastecimento - ' + ${veiculoselecionado} : 'Gestão de Abastecimentos'">
+						Gestão de Abastecimentos
+					</h1>
+					<p class="card-subtitle-sys">Indicadores de consumo médio, quilometragem percorrida e histórico por veículo</p>
+				</div>
+			</div>
+
+			<div class="hero-actions">
+				<a href="/abastecimento/registrar" class="btn-sys btn-sys-primary">
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">add_circle</span>
+					<span>Registrar Abastecimento</span>
+				</a>
+				<button type="button" class="btn-sys btn-sys-outline" id="btnExportarCsv">
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">download</span>
+					<span>Exportar Dados</span>
+				</button>
+				<a href="/" class="btn-sys btn-sys-home">
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">home</span>
+					<span>Home</span>
+				</a>
+			</div>
+		</section>
+
+		<!-- Seletor de Veículo -->
+		<section class="vehicle-filter-card" aria-label="Filtro de Veículo">
+			<div class="filter-info">
+				<div class="filter-icon" aria-hidden="true">
+					<span class="material-symbols-outlined">directions_car</span>
+				</div>
+				<div>
+					<div style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0d9488;">
+						Veículo Analisado
+					</div>
+					<div style="font-size: 0.9rem; font-weight: 600; color: #334155;">
+						Selecione um veículo cadastrado para atualizar os indicadores
+					</div>
+				</div>
+			</div>
+
+			<div class="filter-form-wrap">
+				<form action="/abastecimento/atualizar" method="get">
+					<select class="form-select select-vehicle-sys"
+							name="cd_veiculo"
+							aria-label="Selecione o veículo"
+							required="required"
+							onchange="this.form.submit()">
+						<option value="" selected="selected" disabled="disabled">Selecione o veículo...</option>
+						<option th:each="v : ${veiculos}"
+								th:text="${v.fabricante} + ' - ' + ${v.placa}"
+								th:value="${v.cdVeiculo}"></option>
+					</select>
+				</form>
+			</div>
+		</section>
+
+		<!-- Grid de 4 KPIs -->
+		<section class="kpi-grid" aria-label="Indicadores de Desempenho">
+			<!-- Total Percorrido -->
+			<article class="kpi-card-sys kpi-emerald">
+				<div>
+					<div class="kpi-label">Total Percorrido</div>
+					<h2 class="kpi-value" th:text="${kmpercorrido ?: '0.000 km'}">0.000 km</h2>
+				</div>
+				<div class="kpi-badge-icon" aria-hidden="true">
+					<span class="material-symbols-outlined" style="font-size: 26px;">speed</span>
+				</div>
+			</article>
+
+			<!-- Consumo Médio (Geral) -->
+			<article class="kpi-card-sys kpi-forest">
+				<div>
+					<div class="kpi-label">Consumo Médio/Km (Geral)</div>
+					<h2 class="kpi-value" th:text="${consumomediogeral ?: '00,0 km/l'}">00,0 km/l</h2>
+				</div>
+				<div class="kpi-badge-icon" aria-hidden="true">
+					<span class="material-symbols-outlined" style="font-size: 26px;">local_gas_station</span>
+				</div>
+			</article>
+
+			<!-- Valor Último Abastecimento -->
+			<article class="kpi-card-sys kpi-amber">
+				<div>
+					<div class="kpi-label">Valor Últ. Abastecimento</div>
+					<h2 class="kpi-value" th:text="${ultimovalorpago ?: 'R$ 0,00'}">R$ 0,00</h2>
+				</div>
+				<div class="kpi-badge-icon" aria-hidden="true">
+					<span class="material-symbols-outlined" style="font-size: 26px;">payments</span>
+				</div>
+			</article>
+
+			<!-- Consumo Médio (Km/l) -->
+			<article class="kpi-card-sys kpi-sky">
+				<div>
+					<div class="kpi-label">Consumo Médio Mensal (Km/l)</div>
+					<h2 class="kpi-value" th:text="${cosumomensal ?: '0,0 km/l'}">0,0 km/l</h2>
+				</div>
+				<div class="kpi-badge-icon" aria-hidden="true">
+					<span class="material-symbols-outlined" style="font-size: 26px;">monitoring</span>
+				</div>
+			</article>
+		</section>
+
+		<!-- Gráficos Highcharts -->
+		<section class="charts-grid" aria-label="Gráficos de Evolução">
+			<div class="panel-card-sys">
+				<div class="panel-header-sys">
+					<div class="panel-title-wrap">
+						<span class="material-symbols-outlined" aria-hidden="true" style="color: #0d9488;">bar_chart</span>
+						<h2 class="panel-title-sys">Evolução da Quilometragem Atual (km)</h2>
+					</div>
+					<span class="material-symbols-outlined"
+						  style="color: #64748b; font-size: 20px; cursor: help;"
+						  data-bs-toggle="tooltip"
+						  title="Acompanhamento do hodômetro ao longo do tempo.">info</span>
+				</div>
+				<div class="panel-body-sys">
+					<div id="container" class="chart-box-sys"></div>
+				</div>
+			</div>
+
+			<div class="panel-card-sys">
+				<div class="panel-header-sys">
+					<div class="panel-title-wrap">
+						<span class="material-symbols-outlined" aria-hidden="true" style="color: #0d9488;">show_chart</span>
+						<h2 class="panel-title-sys">Distribuição do Consumo</h2>
+					</div>
+				</div>
+				<div class="panel-body-sys">
+					<div id="evolucao" class="chart-box-sys"></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Tabela Detalhada de Abastecimentos com Paginação -->
+		<section class="panel-card-sys" aria-labelledby="titulo-tabela-abastecimentos">
+			<div class="panel-header-sys">
+				<div class="panel-title-wrap">
+					<span class="material-symbols-outlined" aria-hidden="true" style="color: #0d9488;">receipt_long</span>
+					<h2 id="titulo-tabela-abastecimentos" class="panel-title-sys">Registro Detalhado de Abastecimentos</h2>
+				</div>
+
+				<div style="display: flex; flex-wrap: wrap; gap: 0.55rem;">
+					<a href="/abastecimento/registrar" class="btn-sys btn-sys-primary" style="min-height: 40px; padding: 0.45rem 1rem; font-size: 0.84rem;">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">add</span>
+						<span>Registrar Abastecimento</span>
+					</a>
+					<a href="/" class="btn-sys btn-sys-home" style="min-height: 40px; padding: 0.45rem 1rem; font-size: 0.84rem;">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">home</span>
+						<span>Home</span>
+					</a>
+				</div>
+			</div>
+
+			<div class="panel-body-sys">
+				<div class="table-responsive">
+					<table id="abastecimentoTable" class="table table-striped table-hover w-100">
+						<thead>
+							<tr>
+								<th>#</th>
+								<th>Data</th>
+								<th>Km Atual</th>
+								<th>Litros</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="ab : ${abastecimentogeral}">
+								<td th:text="${ab.cdAbastecimento}"></td>
+								<td th:attr="data-order=${ab.dtAbastecimento}"
+									th:text="${ab.dtAbastecimento != null ? #temporals.format(ab.dtAbastecimento,'dd/MM/yyyy') : '-'}"></td>
+								<td th:text="${ab.kmAtual}"></td>
+								<td th:text="${ab.litros}"></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</section>
+
+		<footer class="sys-footer">
+			SysFaturaWB - Sistema de Gestão Veicular © 2026
+		</footer>
+	</main>
+
+	<!-- Fallback seguro de jQuery caso o fragmento.html não o carregue antes -->
+	<script>
+		if (typeof window.jQuery === 'undefined') {
+			document.write('<script src="https://code.jquery.com/jquery-3.7.0.min.js"><\/script>');
+		}
+	</script>
+
+	<!-- DataTables Bootstrap 5 e Highcharts -->
+	<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+	<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+	<script src="https://code.highcharts.com/highcharts.js"></script>
+
+	<script th:inline="javascript">
+		var meses = [[${meses}]];
+		var valores = [[${valores}]];
+		var litrosMes = [[${litrosmes}]];
+
+		Highcharts.chart('container', {
+			chart: {
+				type: 'bar',
+				backgroundColor: 'transparent',
+				style: { fontFamily: 'Inter, sans-serif' }
+			},
+			colors: ['#064e3b', '#0d9488'],
+			title: {
+				text: 'Evolução da Quilometragem x Litros',
+				style: { color: '#064e3b', fontWeight: '700', fontSize: '15px' }
+			},
+			subtitle: {
+				text: 'Abastecimentos',
+				style: { color: '#64748b' }
+			},
+			xAxis: {
+				categories: meses,
+				crosshair: true,
+				accessibility: {
+					description: 'Meses'
+				}
+			},
+			yAxis: {
+				min: 0,
+				title: {
+					text: 'Kilometragem (Km)'
+				}
+			},
+			tooltip: {
+				valueSuffix: ' (Mês)'
+			},
+			plotOptions: {
+				column: {
+					pointPadding: 0.2,
+					borderWidth: 0
+				}
+			},
+			credits: { enabled: false },
+			series: [
+				{
+					name: 'Km Percorridos',
+					data: valores
+				},
+				{
+					name: 'Litros',
+					data: litrosMes
+				}
+			]
+		});
+	</script>
+
+	<script th:inline="javascript">
+		var cosumomeses = [[${cosumomeses}]];
+		var consumoLitros = [[${cosumolitros}]];
+
+		Highcharts.chart('evolucao', {
+			chart: {
+				type: 'line',
+				backgroundColor: 'transparent',
+				style: { fontFamily: 'Inter, sans-serif' }
+			},
+			colors: ['#0d9488'],
+			title: {
+				text: 'Evolução do Consumo - Litros (Mês)',
+				style: { color: '#064e3b', fontWeight: '700', fontSize: '15px' }
+			},
+			subtitle: {
+				text: ''
+			},
+			xAxis: {
+				categories: cosumomeses
+			},
+			yAxis: {
+				title: {
+					text: 'Litros (Lt)'
+				}
+			},
+			plotOptions: {
+				line: {
+					dataLabels: {
+						enabled: true
+					},
+					enableMouseTracking: false
+				}
+			},
+			credits: { enabled: false },
+			series: [{
+				name: 'Consumo Mensal',
+				data: consumoLitros
+			}]
+		});
+	</script>
+
+<script th:inline="none">
+
+    $(document).ready(function () {
+
+        if ($('#abastecimentoTable').length) {
+
+            var tabelaAbastecimento = $('#abastecimentoTable').DataTable({
+
+                "paging": true,
+
+                "pageLength": 10,
+
+                "lengthMenu": [
+                    [5, 10, 25, 50, -1],
+                    [5, 10, 25, 50, "Todos"]
+                ],
+
+                "pagingType": "simple_numbers",
+
+                "order": [[0, "desc"]],
+
+                "language": {
+
+                    "lengthMenu": "Exibir _MENU_ por página",
+
+                    "zeroRecords": "Nenhum abastecimento encontrado",
+
+                    "info": "Mostrando _START_ a _END_ de _TOTAL_ abastecimentos",
+
+                    "infoEmpty": "Nenhum registro disponível",
+
+                    "infoFiltered": "(filtrado de _MAX_ registros no total)",
+
+                    "search": "Filtrar:",
+
+                    "paginate": {
+                        "next": "Próxima",
+                        "previous": "Anterior",
+                        "first": "Primeira",
+                        "last": "Última"
+                    }
+
+                }
+
+            });
+
+            // Exportação CSV incluindo todos os registros filtrados,
+            // mesmo os que não estão na página atual.
+
+            var btnExportar = document.getElementById('btnExportarCsv');
+
+            if (btnExportar) {
+
+                btnExportar.addEventListener('click', function () {
+
+                    var linhas = ['"#";"Data";"Km Atual";"Litros"'];
+
+                    tabelaAbastecimento.rows({ search: 'applied' }).every(function () {
+
+                        var data = this.data();
+
+                        var cols = data.map(function (celula) {
+
+                            var textoLimpo = $('<div>')
+                                .html(celula)
+                                .text()
+                                .replace(/"/g, '""')
+                                .trim();
+
+                            return '"' + textoLimpo + '"';
+
+                        });
+
+                        linhas.push(cols.join(';'));
+
+                    });
+
+                    var csvContent = '\uFEFF' + linhas.join('\n');
+
+                    var blob = new Blob([csvContent], {
+                        type: 'text/csv;charset=utf-8;'
+                    });
+
+                    var url = URL.createObjectURL(blob);
+
+                    var link = document.createElement('a');
+
+                    link.href = url;
+
+                    link.download = 'abastecimentos_sysfaturawb.csv';
+
+                    document.body.appendChild(link);
+
+                    link.click();
+
+                    document.body.removeChild(link);
+
+                    URL.revokeObjectURL(url);
+
+                });
+
             }
-        },
-        plotOptions: {
-            line: {
-                dataLabels: {
-                    enabled: true
-                },
-                enableMouseTracking: false
-            }
-        },
-        series: [{
-            name: 'Consumo Mensal',
-            data: consumoLitros
-        }]
+
+        }
+
+        // Ativa tooltips do Bootstrap 5
+
+        var tooltipTriggerList = [].slice.call(
+            document.querySelectorAll('[data-bs-toggle="tooltip"]')
+        );
+
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+
+        });
+
     });
+
 </script>
+
+	 
 </body>
 </html>

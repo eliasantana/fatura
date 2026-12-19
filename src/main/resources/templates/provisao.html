@@ -1,124 +1,803 @@
 <!DOCTYPE html>
-<html>
- <head th:replace="~{fragmento :: head('Lançamento') }">   
-<meta charset="UTF-8">
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragmento :: head('Lançamento') }">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Cadastro de Provisão - SysFatura</title>
 </head>
-<body>
-<!-- Imagem dos Alertas -->
-	<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
-	  <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
-	    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
-	  </symbol>
-	  <symbol id="info-fill" fill="currentColor" viewBox="0 0 16 16">
-	    <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
-	  </symbol>
-	  <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
-	    <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
-	  </symbol>
-	</svg>
-<!-- Fim da imagem dos Alertas -->
+
+<body class="sysfatura-body">
+	<style type="text/css">
+		body.sysfatura-body,
+		body.sysfatura-body * {
+			box-sizing: border-box;
+		}
+
+		body.sysfatura-body {
+			min-height: 100dvh;
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			background-color: var(--sys-bg-pagina, #f1f5f9);
+			background-image:
+				radial-gradient(circle at top right, rgba(13, 148, 136, 0.14), transparent 46%),
+				radial-gradient(circle at bottom left, rgba(6, 78, 59, 0.10), transparent 46%);
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			color: var(--sys-texto-principal, #0f172a);
+			overflow-x: hidden;
+		}
+
+		.nav-wrapper {
+			width: 100%;
+			position: relative;
+			z-index: 20;
+		}
+
+		.sys-main {
+			flex: 1;
+			width: 100%;
+			max-width: 1120px;
+			margin: 0 auto;
+			padding: 1.25rem 0.9rem 2.75rem;
+		}
+
+		@media (min-width: 768px) {
+			.sys-main {
+				padding: 2rem 1.5rem 3rem;
+			}
+		}
+
+		/* Cartão Principal */
+		.sys-card {
+			width: 100%;
+			background: #ffffff;
+			border-radius: 1.35rem;
+			padding: 1.45rem 1.1rem;
+			box-shadow: 0 20px 45px rgba(6, 78, 59, 0.10);
+			border: 1px solid rgba(13, 148, 136, 0.18);
+			margin-bottom: 1.5rem;
+		}
+
+		@media (min-width: 576px) {
+			.sys-card {
+				padding: 2.15rem 2.1rem;
+			}
+		}
+
+		/* Cabeçalho Hero */
+		.card-hero {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			padding-bottom: 1.3rem;
+			margin-bottom: 1.35rem;
+			border-bottom: 1px solid #e2e8f0;
+			gap: 0.9rem;
+		}
+
+		@media (min-width: 640px) {
+			.card-hero {
+				flex-direction: row;
+				justify-content: space-between;
+				text-align: left;
+			}
+		}
+
+		.hero-left {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		@media (min-width: 640px) {
+			.hero-left {
+				flex-direction: row;
+				gap: 1rem;
+			}
+		}
+
+		.hero-icon-badge {
+			width: 58px;
+			height: 58px;
+			min-width: 58px;
+			border-radius: 1rem;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			color: #ffffff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28);
+		}
+
+		.card-kicker {
+			display: inline-block;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: #0d9488;
+			margin-bottom: 0.15rem;
+		}
+
+		.card-title-sys {
+			font-size: 1.45rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0;
+			line-height: 1.2;
+		}
+
+		.card-subtitle-sys {
+			font-size: 0.85rem;
+			color: #475569;
+			margin: 0.2rem 0 0 0;
+		}
+
+		.soft-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			font-size: 0.76rem;
+			font-weight: 700;
+			padding: 0.42rem 0.85rem;
+			border-radius: 999px;
+			background-color: #ecfdf5;
+			color: #064e3b;
+			border: 1px solid #a7f3d0;
+			white-space: nowrap;
+		}
+
+		/* Superfícies de Seção */
+		.form-section-box {
+			width: 100%;
+			background-color: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 1rem;
+			padding: 1.3rem 1.1rem;
+			margin-bottom: 1.25rem;
+			box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+		}
+
+		@media (min-width: 576px) {
+			.form-section-box {
+				padding: 1.5rem 1.65rem;
+			}
+		}
+
+		.section-header-label {
+			display: flex;
+			align-items: center;
+			gap: 0.45rem;
+			font-size: 0.74rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			color: #0d9488;
+			padding-bottom: 0.75rem;
+			margin-bottom: 1.15rem;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		/* Grid Responsivo */
+		.fields-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 1.15rem;
+			width: 100%;
+		}
+
+		@media (min-width: 768px) {
+			.fields-grid {
+				grid-template-columns: repeat(12, minmax(0, 1fr));
+				gap: 1.25rem;
+			}
+
+			.span-3 { grid-column: span 3; }
+			.span-4 { grid-column: span 4; }
+			.span-6 { grid-column: span 6; }
+			.span-8 { grid-column: span 8; }
+			.span-9 { grid-column: span 9; }
+			.span-12 { grid-column: span 12; }
+		}
+
+		.field-cell {
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			min-width: 0;
+		}
+
+		.form-label-sys {
+			display: block;
+			width: 100%;
+			font-size: 0.85rem;
+			font-weight: 600;
+			color: #0f172a;
+			margin-bottom: 0.4rem;
+		}
+
+		.input-icon-wrap {
+			position: relative;
+			display: block;
+			width: 100%;
+		}
+
+		.field-icon {
+			position: absolute;
+			left: 0.95rem;
+			top: 50%;
+			transform: translateY(-50%);
+			color: #475569;
+			font-size: 1.22rem;
+			pointer-events: none;
+			z-index: 4;
+			transition: color 0.2s ease;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys,
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys {
+			display: block !important;
+			width: 100% !important;
+			min-width: 100% !important;
+			max-width: 100% !important;
+			height: 50px !important;
+			min-height: 50px !important;
+			margin: 0 !important;
+			padding: 0.65rem 1rem 0.65rem 2.8rem !important;
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+			font-size: 0.96rem !important;
+			line-height: 1.4 !important;
+			border-radius: 0.85rem !important;
+			border: 1.5px solid #cbd5e1 !important;
+			background-color: #f8fafc !important;
+			color: #0f172a !important;
+			box-shadow: none !important;
+			outline: none !important;
+			box-sizing: border-box !important;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys:focus,
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys:focus {
+			border-color: #0d9488 !important;
+			background-color: #ffffff !important;
+			box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14) !important;
+		}
+
+		.input-icon-wrap:focus-within .field-icon {
+			color: #0d9488;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys[readonly] {
+			background-color: #f1f5f9 !important;
+			color: #475569 !important;
+			border-color: #e2e8f0 !important;
+			cursor: not-allowed;
+		}
+
+		/* Botões Padronizados */
+		.btn-sys {
+			width: 100%;
+			min-height: 48px;
+			height: 48px;
+			padding: 0.6rem 1.25rem;
+			border-radius: 0.85rem;
+			font-size: 0.9rem;
+			font-weight: 700;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.42rem;
+			text-decoration: none;
+			border: 1.5px solid transparent;
+			cursor: pointer;
+			line-height: 1;
+			transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+		}
+
+		@media (min-width: 640px) {
+			.btn-sys {
+				width: auto;
+			}
+		}
+
+		.btn-sys:active {
+			transform: scale(0.98);
+		}
+
+		.btn-sys-primary {
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border-color: #0d9488;
+			color: #ffffff;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.26);
+		}
+
+		.btn-sys-primary:hover {
+			background: linear-gradient(135deg, #043927 0%, #0f766e 100%);
+			color: #ffffff;
+		}
+
+		.btn-sys-soft {
+			background-color: #ecfdf5;
+			border-color: #6ee7b7;
+			color: #065f46;
+		}
+
+		.btn-sys-soft:hover {
+			background-color: #d1fae5;
+			color: #043927;
+		}
+
+		.btn-sys-home {
+			background-color: #f1f5f9;
+			border-color: #cbd5e1;
+			color: #334155;
+		}
+
+		.btn-sys-home:hover {
+			background-color: #e2e8f0;
+			color: #0f172a;
+		}
+
+		/* Barra de Ações do Formulário */
+		.form-actions-bar {
+			border-top: 1px dashed #cbd5e1;
+			margin-top: 1.35rem;
+			padding-top: 1.15rem;
+			display: flex;
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0.75rem;
+		}
+
+		@media (min-width: 640px) {
+			.form-actions-bar {
+				flex-direction: row;
+				flex-wrap: wrap;
+				justify-content: flex-end;
+				align-items: center;
+			}
+		}
+
+		/* Alerta de Retorno */
+		.sys-alert-box {
+			margin-top: 1rem;
+			padding: 0.9rem 1.15rem;
+			border-radius: 0.9rem;
+			background-color: #ecfdf5;
+			border: 1px solid #6ee7b7;
+			color: #064e3b;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.75rem;
+		}
+
+		.sys-alert-content {
+			display: flex;
+			align-items: center;
+			gap: 0.6rem;
+		}
+
+		/* Seção da Lista */
+		.list-section-box {
+			margin-top: 1.75rem;
+			padding-top: 1.5rem;
+			border-top: 1px solid #e2e8f0;
+		}
+
+		.desktop-table-wrap {
+			display: none;
+		}
+
+		@media (min-width: 768px) {
+			.desktop-table-wrap {
+				display: block;
+			}
+		}
+
+		#lancamentos {
+			width: 100% !important;
+			margin-top: 0.35rem !important;
+			border-collapse: separate;
+			border-spacing: 0;
+		}
+
+		#lancamentos thead th {
+			background-color: #f8fafc;
+			color: #064e3b;
+			font-size: 0.75rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			padding: 0.85rem 0.8rem;
+			border-top: 1px solid #e2e8f0;
+			border-bottom: 2px solid #cbd5e1;
+			white-space: nowrap;
+		}
+
+		#lancamentos tbody td {
+			padding: 0.85rem 0.8rem;
+			font-size: 0.92rem;
+			color: #0f172a;
+			vertical-align: middle;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		#lancamentos tbody tr:hover {
+			background-color: #f0fdf4 !important;
+		}
+
+		#lancamentos tbody td:first-child {
+			font-weight: 700;
+		}
+
+		.percent-badge {
+			display: inline-flex;
+			align-items: center;
+			padding: 0.25rem 0.65rem;
+			border-radius: 999px;
+			font-size: 0.82rem;
+			font-weight: 700;
+			background-color: #ecfdf5;
+			color: #064e3b;
+			border: 1px solid #a7f3d0;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.row-actions-group {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.45rem;
+			flex-wrap: nowrap;
+		}
+
+		.btn-row-action {
+			min-height: 38px;
+			padding: 0.4rem 0.78rem;
+			border-radius: 0.68rem;
+			font-size: 0.82rem;
+			font-weight: 700;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.32rem;
+			text-decoration: none;
+			border: 1.5px solid transparent;
+			transition: transform 0.14s ease, background-color 0.15s ease;
+		}
+
+		.btn-row-action:active {
+			transform: scale(0.95);
+		}
+
+		.btn-row-edit {
+			background-color: #fffbeb;
+			border-color: #fde68a;
+			color: #b45309;
+		}
+
+		.btn-row-edit:hover {
+			background-color: #fef3c7;
+			color: #92400e;
+		}
+
+		.btn-row-delete {
+			background-color: #fef2f2;
+			border-color: #fecaca;
+			color: #dc2626;
+		}
+
+		.btn-row-delete:hover {
+			background-color: #fee2e2;
+			color: #991b1b;
+		}
+
+		/* Cards Mobile-First (< 768px) */
+		.mobile-cards-list {
+			display: flex;
+			flex-direction: column;
+			gap: 0.85rem;
+		}
+
+		@media (min-width: 768px) {
+			.mobile-cards-list {
+				display: none;
+			}
+		}
+
+		.provisao-mobile-card {
+			background: #f8fafc;
+			border: 1px solid #e2e8f0;
+			border-radius: 1rem;
+			padding: 1rem;
+			display: flex;
+			flex-direction: column;
+			gap: 0.7rem;
+		}
+
+		.provisao-mobile-top {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.65rem;
+		}
+
+		.provisao-mobile-title {
+			font-size: 0.98rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0;
+		}
+
+		.provisao-mobile-meta {
+			font-size: 0.84rem;
+			color: #475569;
+		}
+
+		.provisao-mobile-actions {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 0.5rem;
+			padding-top: 0.5rem;
+			border-top: 1px solid #e2e8f0;
+		}
+
+		/* Estado Vazio */
+		.empty-state-box {
+			text-align: center;
+			padding: 2rem 1rem;
+			background-color: #f8fafc;
+			border: 1px dashed #cbd5e1;
+			border-radius: 1rem;
+			color: #475569;
+		}
+
+		/* Rodapé Inferior */
+		.bottom-footer-bar {
+			border-top: 1px dashed #cbd5e1;
+			margin-top: 1.4rem;
+			padding-top: 1.15rem;
+			display: flex;
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0.75rem;
+		}
+
+		@media (min-width: 640px) {
+			.bottom-footer-bar {
+				flex-direction: row;
+				justify-content: flex-start;
+				align-items: center;
+			}
+		}
+	</style>
 
 	<!-- Nav Bar -->
-    <nav th:replace="~{navfragment:: nav }"></nav>
-	<div class="container-fluid">
-		<div class="card mt-1">
-			<div class="card-header">Cadastro de Provisão</div>
-			<div class="card-body">
-				<h5 class="card-title" >Provisionamento de Receita</h5>					
-			<p class="card-text">
-			<div class="container">
-				<form method="post" action="/provisao/salvar">
-					<div class="col">
-						<label class="form-label" for="codigo">Código</label>
-						<input type="text" class="form-control" name="cdProvisao" id="cdProvisao" th:value="${codigo}" aria-describedby="cdProvisao" readonly="readonly"/>							
-					</div>
-					<div class="col">
-						<label class="form-label" for="codigo">Descrição</label>
-						<input type="text" class="form-control" name="dsprovisao" id="dsprovisao" th:value="${descricao}" aria-describedby="dsProvisao" required="required"/>							
-					</div>
-					<div class="col">
-						<label class="form-label" for="codigo">Percentual</label>
-						<input type="number" step="0.1" class="form-control" name="percentual" id="percentual" th:value="${percentual}" aria-describedby="percentual" required="required"/>							
-					</div>
-					<div class="col">
-						<label class="form-label" for="codigo">Conta</label>
-						<select class="form-control" id="conta" name="nrconta">
-		        		 	<option th:each="contas : ${contas}" th:text="${contas.nrConta} + ' - ' +${contas.dsConta}" th:value="${contas.nrConta}"> </option>
-		        		 </select>
-					</div>
-					<div class="mt-2">
-							<a href="/provisao/listar" class="btn btn-success mt-2">Atualizar
-					    	<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-clockwise" viewBox="0 0 16 16">
-							  <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
-							  <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
-							</svg>
-						
-					 </a>
-					<button type="submit" class="btn btn-primary mt-2">Salvar</button>
-				</form>		
-				<!-- mensagem de alerta -->		
-					<div th:if="${mensagem!=null}" class="mt-3 alert alert-success d-flex align-items-center alert-dismissible fade show" role="alert">
-					  <svg class="bi flex-shrink-0 me-2" width="24" height="24" role="img" aria-label="Success:"><use xlink:href="#check-circle-fill"/></svg>
-					  <div>
-					    <p th:text="${mensagem}"></p>
-					    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-					  </div>			 
-					</div>
-				<!-- fim do alerta -->				
-			</div>
-		</div>
-	</div>
-		<!-- Fim do Card Cadastro -->
-		<!-- Inicio da tabela de Provisao -->
-			<!-- Card Provisionamento -->
-			<div class="card ml-1 mr-1 mt-3">
-				  <div class="card-header">Confirguração do Provisionamento de Receita</div>
-				  <div class="card-body">
-				    <h5 class="card-title">Provisionamentos Cadastrados</h5>
-				    <p class="card-text"></p>
-						<table class="table table-striped table-hover" id="lancamentos">
-							<thead>
-								<tr>
-									<th scope="col" style="width: 20%">Descrição</th>
-									<th scope="col" style="width: 10%">Percentual</th>
-									<th scope="col" style="width: 10%">Conta</th>
-									<th scope="col" >Ação</th>		
-								</tr>
-							</thead>
-							<tbody>
-								<tr th:each="p : ${provisoes}">
-									<td th:text="${p.dsProvisao}">Despesas de Emergência</td> 
-									<td th:text="${#numbers.formatDecimal(p.percentual*100,1,0,'COMMA')} + '%'">20%</td>
-									<!-- <td th:text="${p.nrConta}">Itaú</td> -->
-										<td th:each="c : ${contas}" th:if="${p.nrConta}==${c.nrConta}" th:text="${c.dsConta} + ' ' + ${c.nrConta}"></td>
-									
-									<td>
-										<a href="/provisao/editar/" th:href="@{/provisao/editar/} + ${p.cdProvisao}" class="btn btn-warning">Editar</a>
-										<a href="/provisao/excluir/" th:href="@{/provisao/excluir/} + ${p.cdProvisao}" class="btn btn-danger">Excluir</a>
-									</td>
-								</tr>
-							</tbody>
-						</table>
-						<a href="/" class="btn btn-success mt-2">Home
-				    	<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-house-door" viewBox="0 0 16 16">
-				 				 <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4H2.5z"/>
-						</svg>
-						
-					    </a>
-						
-						</div>
-				</div>
-			</div><!-- Fim do Card Provisionamento-->	
-		<!-- Fim da tabela -->
-	</div>
-</body>
-	<!-- Script necessário para o funcionamento da NavBar-->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
-     
-	<!-- Icons -->
-    <script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>	
-    <script>
-      feather.replace()
-    </script>	
-</html>
+	<header class="nav-wrapper">
+		<nav th:replace="~{navfragment:: nav }"></nav>
+	</header>
 
+	<main class="sys-main">
+		<section class="sys-card" aria-labelledby="titulo-cadastro-provisao">
+
+			<!-- Cabeçalho Hero -->
+			<div class="card-hero">
+				<div class="hero-left">
+					<div class="hero-icon-badge" aria-hidden="true">
+						<span class="material-symbols-outlined" style="font-size: 30px;">savings</span>
+					</div>
+					<div>
+						<span class="card-kicker">Planejamento & Reserva de Receitas</span>
+						<h1 id="titulo-cadastro-provisao" class="card-title-sys">Cadastro de Provisão</h1>
+						<p class="card-subtitle-sys">Provisionamento de Receita e distribuição percentual por conta</p>
+					</div>
+				</div>
+
+				<div>
+					<span class="soft-pill">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px;">pie_chart</span>
+						<span>Provisionamento</span>
+					</span>
+				</div>
+			</div>
+
+			<!-- Formulário de Cadastro -->
+			<form method="post" action="/provisao/salvar">
+				<div class="form-section-box">
+					<div class="section-header-label">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">edit_note</span>
+						<span>Dados da Provisão de Receita</span>
+					</div>
+
+					<div class="fields-grid">
+						<div class="field-cell span-3">
+							<label class="form-label-sys" for="cdProvisao">Código</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">tag</span>
+								<input type="text"
+									   class="form-control-sys"
+									   name="cdProvisao"
+									   id="cdProvisao"
+									   th:value="${codigo}"
+									   readonly="readonly" />
+							</div>
+						</div>
+
+						<div class="field-cell span-9">
+							<label class="form-label-sys" for="dsprovisao">Descrição *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">description</span>
+								<input type="text"
+									   class="form-control-sys"
+									   name="dsprovisao"
+									   id="dsprovisao"
+									   th:value="${descricao}"
+									   placeholder="Ex.: Reserva de Emergência, Impostos, Férias"
+									   required="required" />
+							</div>
+						</div>
+
+						<div class="field-cell span-4">
+							<label class="form-label-sys" for="percentual">Percentual *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">percent</span>
+								<input type="number"
+									   step="0.01"
+									   class="form-control-sys"
+									   name="percentual"
+									   id="percentual"
+									   th:value="${percentual}"
+									   placeholder="Ex.: 0.20 ou 20"
+									   required="required" />
+							</div>
+						</div>
+
+						<div class="field-cell span-8">
+							<label class="form-label-sys" for="conta">Conta *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">account_balance</span>
+								<select class="form-select-sys" id="conta" name="nrconta">
+									<option th:each="contas : ${contas}"
+											th:text="${contas.nrConta} + ' - ' + ${contas.dsConta}"
+											th:value="${contas.nrConta}"></option>
+								</select>
+							</div>
+						</div>
+					</div>
+
+					<div class="form-actions-bar">
+						<a href="/provisao/listar" class="btn-sys btn-sys-soft">
+							<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">refresh</span>
+							<span>Atualizar</span>
+						</a>
+
+						<button type="submit" class="btn-sys btn-sys-primary">
+							<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">check_circle</span>
+							<span>Salvar</span>
+						</button>
+					</div>
+				</div>
+			</form>
+
+			<!-- Mensagem de Retorno -->
+			<div th:if="${mensagem != null}" class="sys-alert-box" role="alert">
+				<div class="sys-alert-content">
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 22px; color: #0d9488;">check_circle</span>
+					<span style="font-weight: 700; font-size: 0.92rem;" th:text="${mensagem}">Mensagem</span>
+				</div>
+				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+			</div>
+
+			<!-- Listagem de Provisionamentos Cadastrados -->
+			<div class="list-section-box" aria-labelledby="titulo-provisoes-cadastradas">
+				<div class="section-header-label">
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">list_alt</span>
+					<h2 id="titulo-provisoes-cadastradas" style="font-size: inherit; font-weight: inherit; margin: 0;">
+						Provisionamentos Cadastrados
+					</h2>
+				</div>
+
+				<!-- Estado Vazio -->
+				<div class="empty-state-box" th:if="${#lists.isEmpty(provisoes)}" role="status">
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 36px; color: #0d9488; margin-bottom: 0.4rem;">savings</span>
+					<p style="font-weight: 700; color: #0f172a; margin: 0 0 0.25rem 0;">Nenhuma provisão cadastrada</p>
+					<p style="font-size: 0.86rem; margin: 0;">Utilize o formulário acima para cadastrar uma regra de provisionamento.</p>
+				</div>
+
+				<!-- Tabela Desktop / Tablet (>= 768px) -->
+				<div class="desktop-table-wrap table-responsive" th:if="${not #lists.isEmpty(provisoes)}">
+					<table id="lancamentos" class="table table-striped table-hover w-100">
+						<thead>
+							<tr>
+								<th scope="col">Descrição</th>
+								<th scope="col" style="width: 140px;">Percentual</th>
+								<th scope="col">Conta</th>
+								<th scope="col" style="width: 210px; text-align: center;">Ação</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="p : ${provisoes}">
+								<td th:text="${p.dsProvisao}">Despesas de Emergência</td>
+								<td>
+									<span class="percent-badge"
+										  th:text="${#numbers.formatDecimal(p.percentual * 100, 1, 0, 'COMMA')} + '%'">20%</span>
+								</td>
+								<td>
+									<span th:each="c : ${contas}"
+										  th:if="${p.nrConta} == ${c.nrConta}"
+										  th:text="${c.dsConta} + ' ' + ${c.nrConta}">Conta</span>
+								</td>
+								<td style="text-align: center;">
+									<div class="row-actions-group">
+										<a th:href="@{/provisao/editar/} + ${p.cdProvisao}"
+										   class="btn-row-action btn-row-edit">
+											<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 17px;">edit_square</span>
+											<span>Editar</span>
+										</a>
+										<a th:href="@{/provisao/excluir/} + ${p.cdProvisao}"
+										   class="btn-row-action btn-row-delete">
+											<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 17px;">delete</span>
+											<span>Excluir</span>
+										</a>
+									</div>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<!-- Cards Mobile-First (< 768px) -->
+				<div class="mobile-cards-list" th:if="${not #lists.isEmpty(provisoes)}">
+					<article class="provisao-mobile-card" th:each="p : ${provisoes}">
+						<div class="provisao-mobile-top">
+							<h3 class="provisao-mobile-title" th:text="${p.dsProvisao}">Despesas de Emergência</h3>
+							<span class="percent-badge"
+								  th:text="${#numbers.formatDecimal(p.percentual * 100, 1, 0, 'COMMA')} + '%'">20%</span>
+						</div>
+
+						<div class="provisao-mobile-meta">
+							<strong>Conta:</strong>
+							<span th:each="c : ${contas}"
+								  th:if="${p.nrConta} == ${c.nrConta}"
+								  th:text="${c.dsConta} + ' ' + ${c.nrConta}">Conta</span>
+						</div>
+
+						<div class="provisao-mobile-actions">
+							<a th:href="@{/provisao/editar/} + ${p.cdProvisao}"
+							   class="btn-row-action btn-row-edit">
+								<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 17px;">edit_square</span>
+								<span>Editar</span>
+							</a>
+							<a th:href="@{/provisao/excluir/} + ${p.cdProvisao}"
+							   class="btn-row-action btn-row-delete">
+								<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 17px;">delete</span>
+								<span>Excluir</span>
+							</a>
+						</div>
+					</article>
+				</div>
+
+				<!-- Barra Inferior com Botão Home -->
+				<div class="bottom-footer-bar">
+					<a href="/" class="btn-sys btn-sys-home">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">home</span>
+						<span>Home</span>
+					</a>
+				</div>
+			</div>
+
+		</section>
+	</main>
+
+	<script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
+	<script>
+		if (typeof feather !== 'undefined') {
+			feather.replace();
+		}
+	</script>
+</body>
+</html>

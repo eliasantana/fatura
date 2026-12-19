@@ -1,51 +1,451 @@
 <!DOCTYPE html>
-<html>
- <head th:replace="~{fragmento :: head('Lançamento') }">   
-<meta charset="UTF-8">
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragmento :: head('Lançamento') }">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Detalhe da Despesa</title>
 </head>
-<body>
-	<!-- Nav Bar -->
-  
-	<div class="container-fluid" th:each="l : ${lancamento}">
-		<div class="card mt-1">
-			<div class="card-header">Detalhe da Despesa</div>
-			<div class="card-body">
-				<h5 class="card-title" ><strong th:text="'Código: '+${l.cdLancamento}"></strong> </h5>
-				<p class="card-text">
-				<div class="container">
-					<!-- Corpo -->	
-						<div class="card" style="width: 100%;">
-							  <div class="card-header"  style="font-weight: bold;"> Descrição do Lançamento</div>
-							   <li class="list-group-item" th:text="${l.dsLancamento}">Descrição do Lançamento</li>
-							  <ul class="list-group list-group-flush">
-							   <li class="list-group-item" style="font-weight: bold;">Competência</li>
-							    <li class="list-group-item" th:text="${#temporals.format(l.dtCompetencia,'dd/MM/yyyy')}">An item</li>
-							    <li class="list-group-item" style="font-weight: bold;">Valor Pago</li>
-							    <li class="list-group-item" th:text="'R$ ' +${#numbers.formatDecimal(l.vlPago,1,2,'COMMA')}">A second item</li>
-							    <li class="list-group-item" th:if="${l.snPago}=='SIM'"><strong><p th:text="'Status do Pagamento: Pago' "></p></strong></li>
-							    <li class="list-group-item" th:if="${l.snPago}=='Não'" ><strong><p th:text="'Status do Pagamento: Aberto' "></p></strong></li>
-							    <li class="list-group-item" style="font-weight: bold;">Forma de Pagamento</li>
-							    <li class="list-group-item" th:text="${l.formaDePagamento.descricao}" ></li>
-							    <li class="list-group-item" style="font-weight: bold;">Tipo de e Lançamento</li>
-							    <li class="list-group-item" th:text="${l.tipoLancamento.dsTipoLancamento}"></li>
-							    <li class="list-group-item" style="font-weight: bold;">Obervação</li>
-							   	<li class="list-group-item" th:text="${l.observacao}"></li>
-							  </ul>
-							  <div><button class="btn btn-secondary ml-3 mt-3 mb-3" onClick="window.close()" >Fechar</button></div>
-							</div>
-					<!-- Fim -->			
+
+<body class="sysfatura-body">
+	<style type="text/css">
+		body.sysfatura-body,
+		body.sysfatura-body * {
+			box-sizing: border-box;
+		}
+
+		body.sysfatura-body {
+			min-height: 100dvh;
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			background-color: var(--sys-bg-pagina, #f1f5f9);
+			background-image:
+				radial-gradient(circle at top right, rgba(13, 148, 136, 0.14), transparent 46%),
+				radial-gradient(circle at bottom left, rgba(6, 78, 59, 0.10), transparent 46%);
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			color: var(--sys-texto-principal, #0f172a);
+		}
+
+		.sys-main {
+			flex: 1;
+			width: 100%;
+			max-width: 840px;
+			margin: 0 auto;
+			padding: 1.35rem 0.95rem 2.75rem;
+		}
+
+		@media (min-width: 768px) {
+			.sys-main {
+				padding: 2.25rem 1.5rem 3rem;
+			}
+		}
+
+		/* Cartão Principal */
+		.sys-card {
+			width: 100%;
+			background: #ffffff;
+			border-radius: 1.35rem;
+			padding: 1.45rem 1.15rem;
+			box-shadow: 0 20px 45px rgba(6, 78, 59, 0.10);
+			border: 1px solid rgba(13, 148, 136, 0.18);
+			margin-bottom: 1.5rem;
+		}
+
+		@media (min-width: 576px) {
+			.sys-card {
+				padding: 2.15rem 2.1rem;
+			}
+		}
+
+		/* Cabeçalho Hero */
+		.card-hero {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			padding-bottom: 1.3rem;
+			margin-bottom: 1.35rem;
+			border-bottom: 1px solid #e2e8f0;
+			gap: 0.9rem;
+		}
+
+		@media (min-width: 640px) {
+			.card-hero {
+				flex-direction: row;
+				justify-content: space-between;
+				text-align: left;
+			}
+		}
+
+		.hero-left {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		@media (min-width: 640px) {
+			.hero-left {
+				flex-direction: row;
+				gap: 1rem;
+			}
+		}
+
+		.hero-icon-badge {
+			width: 58px;
+			height: 58px;
+			min-width: 58px;
+			border-radius: 1rem;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			color: #ffffff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28);
+		}
+
+		.card-kicker {
+			display: inline-block;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: #0d9488;
+			margin-bottom: 0.15rem;
+		}
+
+		.card-title-sys {
+			font-size: 1.4rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0;
+			line-height: 1.2;
+		}
+
+		.code-pill-sys {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			background-color: #ecfdf5;
+			border: 1px solid #a7f3d0;
+			color: #064e3b;
+			border-radius: 999px;
+			padding: 0.42rem 0.9rem;
+			font-size: 0.84rem;
+			font-weight: 800;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+		}
+
+		/* Bloco Destaque de Descrição e Valor */
+		.summary-highlight-box {
+			background: linear-gradient(135deg, #f0fdf4 0%, #f8fafc 100%);
+			border: 1px solid #bbf7d0;
+			border-radius: 1.05rem;
+			padding: 1.2rem 1.15rem;
+			margin-bottom: 1.25rem;
+			display: flex;
+			flex-direction: column;
+			gap: 0.9rem;
+		}
+
+		@media (min-width: 640px) {
+			.summary-highlight-box {
+				flex-direction: row;
+				align-items: center;
+				justify-content: space-between;
+				padding: 1.35rem 1.5rem;
+			}
+		}
+
+		.desc-label {
+			font-size: 0.72rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			color: #0d9488;
+			margin-bottom: 0.25rem;
+		}
+
+		.desc-value {
+			font-size: 1.15rem;
+			font-weight: 800;
+			color: #0f172a;
+			margin: 0;
+			line-height: 1.35;
+		}
+
+		.valor-box {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+		}
+
+		@media (min-width: 640px) {
+			.valor-box {
+				align-items: flex-end;
+				text-align: right;
+			}
+		}
+
+		.valor-amount {
+			font-size: 1.5rem;
+			font-weight: 800;
+			color: #064e3b;
+			font-variant-numeric: tabular-nums;
+			line-height: 1.15;
+		}
+
+		/* Status Badges */
+		.status-badge-sys {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			font-size: 0.8rem;
+			font-weight: 700;
+			padding: 0.38rem 0.85rem;
+			border-radius: 999px;
+			margin-top: 0.45rem;
+		}
+
+		.status-pago {
+			background-color: #dcfce7;
+			color: #166534;
+			border: 1px solid #86efac;
+		}
+
+		.status-aberto {
+			background-color: #fef3c7;
+			color: #92400e;
+			border: 1px solid #fcd34d;
+		}
+
+		/* Grid de Detalhes */
+		.detail-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 0.9rem;
+		}
+
+		@media (min-width: 640px) {
+			.detail-grid {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 1rem;
+			}
+
+			.span-full {
+				grid-column: span 2;
+			}
+		}
+
+		.detail-item-card {
+			background-color: #f8fafc;
+			border: 1px solid #e2e8f0;
+			border-radius: 0.9rem;
+			padding: 0.95rem 1.05rem;
+			display: flex;
+			align-items: flex-start;
+			gap: 0.75rem;
+		}
+
+		.detail-item-icon {
+			width: 38px;
+			height: 38px;
+			min-width: 38px;
+			border-radius: 0.7rem;
+			background-color: #ffffff;
+			border: 1px solid #cbd5e1;
+			color: #0d9488;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.detail-item-content {
+			display: flex;
+			flex-direction: column;
+			min-width: 0;
+			flex: 1;
+		}
+
+		.detail-item-label {
+			font-size: 0.73rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			color: #64748b;
+			margin-bottom: 0.2rem;
+		}
+
+		.detail-item-value {
+			font-size: 0.98rem;
+			font-weight: 700;
+			color: #0f172a;
+			word-break: break-word;
+			line-height: 1.4;
+		}
+
+		/* Rodapé e Botão Fechar */
+		.actions-footer {
+			border-top: 1px dashed #cbd5e1;
+			margin-top: 1.5rem;
+			padding-top: 1.25rem;
+			display: flex;
+			justify-content: flex-end;
+		}
+
+		.btn-sys-close {
+			width: 100%;
+			min-height: 48px;
+			padding: 0.65rem 1.65rem;
+			border-radius: 0.9rem;
+			font-size: 0.95rem;
+			font-weight: 700;
+			background-color: #f1f5f9;
+			border: 1.5px solid #cbd5e1;
+			color: #334155;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.45rem;
+			cursor: pointer;
+			transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+		}
+
+		@media (min-width: 576px) {
+			.btn-sys-close {
+				width: auto;
+				min-width: 180px;
+			}
+		}
+
+		.btn-sys-close:hover {
+			background-color: #e2e8f0;
+			border-color: #94a3b8;
+			color: #0f172a;
+		}
+
+		.btn-sys-close:active {
+			transform: scale(0.98);
+		}
+	</style>
+
+	<main class="sys-main" th:each="l : ${lancamento}">
+		<section class="sys-card" aria-labelledby="titulo-detalhe-lancamento">
+
+			<!-- Cabeçalho Hero -->
+			<div class="card-hero">
+				<div class="hero-left">
+					<div class="hero-icon-badge" aria-hidden="true">
+						<span class="material-symbols-outlined" style="font-size: 30px;">receipt_long</span>
+					</div>
+					<div>
+						<span class="card-kicker">Comprovante Analítico</span>
+						<h1 id="titulo-detalhe-lancamento" class="card-title-sys">Detalhe da Despesa</h1>
+					</div>
+				</div>
+
+				<div>
+					<span class="code-pill-sys">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 17px; color: #0d9488;">tag</span>
+						<strong th:text="'Código: ' + ${l.cdLancamento}">Código: 0</strong>
+					</span>
 				</div>
 			</div>
-		</div>
-	</div>
-</body>
-	<!-- Script necessário para o funcionamento da NavBar-->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
-     
-	<!-- Icons -->
-    <script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>	
-    <script>
-      feather.replace()
-    </script>	
-</html>
 
+			<!-- Destaque: Descrição, Valor Pago e Status -->
+			<div class="summary-highlight-box">
+				<div>
+					<div class="desc-label">Descrição do Lançamento</div>
+					<p class="desc-value" th:text="${l.dsLancamento}">Descrição do Lançamento</p>
+				</div>
+
+				<div class="valor-box">
+					<div class="desc-label">Valor Pago</div>
+					<div class="valor-amount"
+						 th:text="'R$ ' + (${#numbers.formatDecimal(l.vlPago, 1, 2, 'COMMA')} ?: '0,00')">R$ 0,00</div>
+
+					<div th:if="${l.snPago}=='SIM'" class="status-badge-sys status-pago">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 17px;">check_circle</span>
+						<span>Status do Pagamento: Pago</span>
+					</div>
+
+					<div th:if="${l.snPago}=='Não'" class="status-badge-sys status-aberto">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 17px;">schedule</span>
+						<span>Status do Pagamento: Aberto</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Grade de Atributos do Lançamento -->
+			<div class="detail-grid">
+				<!-- Competência -->
+				<div class="detail-item-card">
+					<div class="detail-item-icon" aria-hidden="true">
+						<span class="material-symbols-outlined" style="font-size: 20px;">calendar_month</span>
+					</div>
+					<div class="detail-item-content">
+						<span class="detail-item-label">Competência</span>
+						<span class="detail-item-value"
+							  th:text="${l.dtCompetencia != null ? #temporals.format(l.dtCompetencia, 'dd/MM/yyyy') : '-'}">-</span>
+					</div>
+				</div>
+
+				<!-- Forma de Pagamento -->
+				<div class="detail-item-card">
+					<div class="detail-item-icon" aria-hidden="true">
+						<span class="material-symbols-outlined" style="font-size: 20px;">credit_card</span>
+					</div>
+					<div class="detail-item-content">
+						<span class="detail-item-label">Forma de Pagamento</span>
+						<span class="detail-item-value"
+							  th:text="${l.formaDePagamento?.descricao ?: '-'}">-</span>
+					</div>
+				</div>
+
+				<!-- Tipo de Lançamento -->
+				<div class="detail-item-card span-full">
+					<div class="detail-item-icon" aria-hidden="true">
+						<span class="material-symbols-outlined" style="font-size: 20px;">category</span>
+					</div>
+					<div class="detail-item-content">
+						<span class="detail-item-label">Tipo de Lançamento</span>
+						<span class="detail-item-value"
+							  th:text="${l.tipoLancamento?.dsTipoLancamento ?: '-'}">-</span>
+					</div>
+				</div>
+
+				<!-- Observação -->
+				<div class="detail-item-card span-full">
+					<div class="detail-item-icon" aria-hidden="true">
+						<span class="material-symbols-outlined" style="font-size: 20px;">notes</span>
+					</div>
+					<div class="detail-item-content">
+						<span class="detail-item-label">Observação</span>
+						<span class="detail-item-value"
+							  th:text="${#strings.isEmpty(l.observacao) ? 'Nenhuma observação informada.' : l.observacao}">-</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Botão Fechar -->
+			<div class="actions-footer">
+				<button type="button" class="btn-sys-close" onclick="window.close()">
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">close</span>
+					<span>Fechar</span>
+				</button>
+			</div>
+
+		</section>
+	</main>
+
+	<!-- Icons (jQuery e Bootstrap 5 já carregados no fragmento.html) -->
+	<script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
+	<script>
+		if (typeof feather !== 'undefined') {
+			feather.replace();
+		}
+	</script>
+</body>
+</html>

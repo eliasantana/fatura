@@ -1,165 +1,610 @@
 <!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Novo Abastecimento - SysFaturaWeB</title>
-    
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
 
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f0f2f5;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            margin: 0;
-        }
-
-        .form-container {
-            background: #ffffff;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            padding: 2.5rem;
-            width: 100%;
-            max-width: 600px;
-            margin: 15px;
-        }
-
-        .form-header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-
-        .form-header i {
-            font-size: 3rem;
-            color: #0d6efd;
-        }
-
-        .form-header h2 {
-            font-weight: 700;
-            color: #2c3e50;
-            margin-top: 10px;
-        }
-
-        .input-group-text {
-            background-color: #f8f9fa;
-            border-right: none;
-            color: #6c757d;
-        }
-
-        .form-control, .form-select {
-            border-left: none;
-            padding: 0.75rem;
-        }
-
-        .form-control:focus, .form-select:focus {
-            box-shadow: none;
-            border-color: #dee2e6;
-        }
-
-        .input-group:focus-within {
-            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
-            border-radius: 0.375rem;
-        }
-
-        .btn-submit {
-            padding: 0.8rem;
-            font-weight: 600;
-            border-radius: 10px;
-            transition: all 0.3s;
-        }
-
-        .btn-submit:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
-        }
-
-        /* Ajustes Mobile */
-        @media (max-width: 576px) {
-            .form-container {
-                padding: 1.5rem;
-            }
-        }
-    </style>
+<head th:replace="~{fragmento :: head('Novo Abastecimento - SysFaturaWeB') }">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Novo Abastecimento - SysFaturaWeB</title>
 </head>
-<body>
 
-<div class="form-container">
-    <div class="form-header">
-        <i class="bi bi-fuel-pump-fill"></i>
-        <h2>Registrar Abastecimento</h2>
-        <p class="text-muted">Preencha os dados conforme o comprovante</p>
-    </div>
-    <div class="alert alert-success" role="alert" th:text="${msg}" th:if="${msg!=null}"></div>
-    <form action="/abastecimento/salvar" method="POST">
-        <div class="row g-3">
-            <div class="col-12">
-                <label class="form-label fw-bold">Veículo</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-car-front"></i></span>
-                    <select class="form-select" name="cd_veiculo" required>
-                        <option value="" selected disabled>Selecione o veículo...</option>
-                        <option th:each="v : ${veiculos}" th:text="${v.fabricante} + ' - ' +${v.placa}" th:value="${v.cdVeiculo}"></option>
-                    </select>
-                </div>
-            </div>
+<body class="sysfatura-body">
+	<style type="text/css">
+		body.sysfatura-body,
+		body.sysfatura-body * {
+			box-sizing: border-box;
+		}
 
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Data</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
-                    <input type="date" class="form-control" name="dt_abastecimento" th:value="${data}" required>
-                </div>
-            </div>
+		body.sysfatura-body {
+			min-height: 100dvh;
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			background-color: var(--sys-bg-pagina, #f1f5f9);
+			background-image:
+				radial-gradient(circle at top right, rgba(13, 148, 136, 0.14), transparent 46%),
+				radial-gradient(circle at bottom left, rgba(6, 78, 59, 0.10), transparent 46%);
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			color: var(--sys-texto-principal, #0f172a);
+		}
 
-            <div class="col-md-6">
-                <label class="form-label fw-bold">KM Atual</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-speedometer"></i></span>
-                    <input type="number" step="0.01" class="form-control" name="km_atual" placeholder="0.00" required>
-                </div>
-            </div>
+		.nav-wrapper {
+			width: 100%;
+			position: relative;
+			z-index: 20;
+		}
 
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Litros</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-droplet"></i></span>
-                    <input type="number" step="0.001" class="form-control" name="litros" placeholder="0.00" required>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Valor Litro</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-cash-coin"></i></span>
-                    <input type="number" step="0.001" class="form-control" name="vl_litro" placeholder="0.00" required>
-                </div>
-            </div>
-            <div class="col-12 mt-4">
-                <div class="row g-2">
-                    <div class="col-4">
-                        <button type="reset" class="btn btn-outline-danger w-100 btn-submit"><i class="bi bi-x-square"></i>Limpar</button>
-                    </div>
-                    <div class="col-4">
-                        <button type="submit" class="btn btn-primary w-100 btn-submit">
-                            <i class="bi bi-check-lg"></i>Salvar
-                        </button>
-                    </div>
-                    <div class="col-4">
-                            <a href="/" class="btn btn-outline-secondary w-100 btn-submit"> <i class="bi bi-house-up"></i>Home</a>
-                    </div>
-                </div>
-            </div>
+		.sys-main {
+			flex: 1;
+			width: 100%;
+			max-width: 820px;
+			margin: 0 auto;
+			padding: 1.35rem 0.95rem 2.75rem;
+		}
 
-        </div>
-    </form>
-</div>
+		@media (min-width: 768px) {
+			.sys-main {
+				padding: 2.25rem 1.5rem 3rem;
+			}
+		}
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+		/* Cartão Principal */
+		.sys-card {
+			width: 100%;
+			background: #ffffff;
+			border-radius: 1.35rem;
+			padding: 1.45rem 1.15rem;
+			box-shadow: 0 20px 45px rgba(6, 78, 59, 0.10);
+			border: 1px solid rgba(13, 148, 136, 0.18);
+			margin-bottom: 1.5rem;
+		}
 
+		@media (min-width: 576px) {
+			.sys-card {
+				padding: 2.15rem 2.1rem;
+			}
+		}
+
+		/* Cabeçalho Hero */
+		.card-hero {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			padding-bottom: 1.3rem;
+			margin-bottom: 1.35rem;
+			border-bottom: 1px solid #e2e8f0;
+			gap: 0.9rem;
+		}
+
+		@media (min-width: 640px) {
+			.card-hero {
+				flex-direction: row;
+				justify-content: space-between;
+				text-align: left;
+			}
+		}
+
+		.hero-left {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		@media (min-width: 640px) {
+			.hero-left {
+				flex-direction: row;
+				gap: 1rem;
+			}
+		}
+
+		.hero-icon-badge {
+			width: 58px;
+			height: 58px;
+			min-width: 58px;
+			border-radius: 1rem;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			color: #ffffff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28);
+		}
+
+		.card-kicker {
+			display: inline-block;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: #0d9488;
+			margin-bottom: 0.15rem;
+		}
+
+		.card-title-sys {
+			font-size: 1.45rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0;
+			line-height: 1.2;
+		}
+
+		.card-subtitle-sys {
+			font-size: 0.85rem;
+			color: #475569;
+			margin: 0.2rem 0 0 0;
+		}
+
+		.soft-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			font-size: 0.76rem;
+			font-weight: 700;
+			padding: 0.42rem 0.85rem;
+			border-radius: 999px;
+			background-color: #ecfdf5;
+			color: #064e3b;
+			border: 1px solid #a7f3d0;
+			white-space: nowrap;
+		}
+
+		/* Alerta Thymeleaf (${msg}) */
+		.alert-sys-success {
+			display: flex;
+			align-items: center;
+			gap: 0.65rem;
+			background-color: #dcfce7;
+			border: 1px solid #86efac;
+			color: #166534;
+			border-radius: 0.9rem;
+			padding: 0.85rem 1rem;
+			font-size: 0.88rem;
+			font-weight: 600;
+			margin-bottom: 1.25rem;
+		}
+
+		/* Superfícies de Seção */
+		.form-section-box {
+			width: 100%;
+			background-color: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 1rem;
+			padding: 1.3rem 1.1rem;
+			margin-bottom: 1.2rem;
+			box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+		}
+
+		@media (min-width: 576px) {
+			.form-section-box {
+				padding: 1.5rem 1.65rem;
+			}
+		}
+
+		.section-header-label {
+			display: flex;
+			align-items: center;
+			gap: 0.45rem;
+			font-size: 0.74rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			color: #0d9488;
+			padding-bottom: 0.75rem;
+			margin-bottom: 1.15rem;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		/* Grid Responsivo Mobile-First */
+		.fields-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 1.15rem;
+			width: 100%;
+		}
+
+		@media (min-width: 640px) {
+			.fields-grid {
+				grid-template-columns: repeat(12, minmax(0, 1fr));
+				gap: 1.25rem;
+			}
+
+			.span-6 { grid-column: span 6; }
+			.span-12 { grid-column: span 12; }
+		}
+
+		.field-cell {
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			min-width: 0;
+		}
+
+		.form-label-sys {
+			display: block;
+			width: 100%;
+			font-size: 0.85rem;
+			font-weight: 600;
+			color: #0f172a;
+			margin-bottom: 0.4rem;
+		}
+
+		.input-icon-wrap {
+			position: relative;
+			display: block;
+			width: 100%;
+		}
+
+		.field-icon {
+			position: absolute;
+			left: 0.95rem;
+			top: 50%;
+			transform: translateY(-50%);
+			color: #475569;
+			font-size: 1.22rem;
+			pointer-events: none;
+			z-index: 4;
+			transition: color 0.2s ease;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys,
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys {
+			display: block !important;
+			width: 100% !important;
+			min-width: 100% !important;
+			max-width: 100% !important;
+			height: 50px !important;
+			min-height: 50px !important;
+			margin: 0 !important;
+			padding: 0.65rem 1rem 0.65rem 2.8rem !important;
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+			font-size: 0.98rem !important;
+			line-height: 1.4 !important;
+			border-radius: 0.85rem !important;
+			border: 1.5px solid #cbd5e1 !important;
+			background-color: #f8fafc !important;
+			color: #0f172a !important;
+			box-shadow: none !important;
+			outline: none !important;
+			box-sizing: border-box !important;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+		}
+
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys {
+			padding-right: 2.35rem !important;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys:focus,
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys:focus {
+			border-color: #0d9488 !important;
+			background-color: #ffffff !important;
+			box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14) !important;
+		}
+
+		.input-icon-wrap:focus-within .field-icon {
+			color: #0d9488;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-num {
+			font-weight: 700 !important;
+			font-variant-numeric: tabular-nums;
+			color: #064e3b !important;
+			background-color: #f0fdf4 !important;
+			border-color: #bbf7d0 !important;
+		}
+
+		/* Resumo Visual do Total Calculado (Conferência do Cupom) */
+		.total-preview-strip {
+			background: linear-gradient(135deg, #f0fdf4 0%, #f8fafc 100%);
+			border: 1px solid #bbf7d0;
+			border-radius: 0.95rem;
+			padding: 0.95rem 1.15rem;
+			margin-top: 1.15rem;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.75rem;
+		}
+
+		.total-preview-label {
+			display: flex;
+			align-items: center;
+			gap: 0.45rem;
+			font-size: 0.8rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			color: #065f46;
+		}
+
+		.total-preview-amount {
+			font-size: 1.25rem;
+			font-weight: 800;
+			color: #064e3b;
+			font-variant-numeric: tabular-nums;
+		}
+
+		/* Barra de Ações */
+		.actions-footer {
+			border-top: 1px dashed #cbd5e1;
+			margin-top: 1.4rem;
+			padding-top: 1.25rem;
+			display: flex;
+			flex-direction: column;
+			gap: 0.7rem;
+		}
+
+		@media (min-width: 640px) {
+			.actions-footer {
+				flex-direction: row;
+				flex-wrap: wrap;
+				justify-content: flex-end;
+				align-items: center;
+			}
+		}
+
+		.btn-sys {
+			width: 100%;
+			min-height: 48px;
+			padding: 0.65rem 1.45rem;
+			border-radius: 0.9rem;
+			font-size: 0.94rem;
+			font-weight: 700;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.45rem;
+			text-decoration: none;
+			border: 1.5px solid transparent;
+			cursor: pointer;
+			transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+		}
+
+		@media (min-width: 640px) {
+			.btn-sys {
+				width: auto;
+				min-width: 150px;
+			}
+		}
+
+		.btn-sys:active {
+			transform: scale(0.98);
+		}
+
+		.btn-sys-primary {
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border-color: #0d9488;
+			color: #ffffff;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.26);
+		}
+
+		.btn-sys-primary:hover {
+			background: linear-gradient(135deg, #043927 0%, #0f766e 100%);
+			color: #ffffff;
+		}
+
+		.btn-sys-reset {
+			background-color: #fef2f2;
+			border-color: #fecaca;
+			color: #dc2626;
+		}
+
+		.btn-sys-reset:hover {
+			background-color: #fee2e2;
+			color: #991b1b;
+		}
+
+		.btn-sys-home {
+			background-color: #f1f5f9;
+			border-color: #cbd5e1;
+			color: #334155;
+		}
+
+		.btn-sys-home:hover {
+			background-color: #e2e8f0;
+			color: #0f172a;
+		}
+	</style>
+
+	<!-- Nav Bar (caso o navfragment exista no projeto; se preferir standalone, pode remover esta tag) -->
+	<header class="nav-wrapper">
+		<nav th:replace="~{navfragment:: nav }"></nav>
+	</header>
+
+	<main class="sys-main">
+		<section class="sys-card" aria-labelledby="titulo-abastecimento">
+
+			<!-- Cabeçalho Hero -->
+			<div class="card-hero">
+				<div class="hero-left">
+					<div class="hero-icon-badge" aria-hidden="true">
+						<span class="material-symbols-outlined" style="font-size: 30px;">local_gas_station</span>
+					</div>
+					<div>
+						<span class="card-kicker">Controle de Consumo & Frota</span>
+						<h1 id="titulo-abastecimento" class="card-title-sys">Registrar Abastecimento</h1>
+						<p class="card-subtitle-sys">Preencha os dados conforme o comprovante do posto</p>
+					</div>
+				</div>
+
+				<div>
+					<span class="soft-pill">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px;">receipt_long</span>
+						<span>Novo Registro</span>
+					</span>
+				</div>
+			</div>
+
+			<!-- Alerta de Sucesso (${msg}) -->
+			<div class="alert-sys-success" role="alert" th:if="${msg!=null}">
+				<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 20px;">check_circle</span>
+				<span th:text="${msg}">Abastecimento registrado com sucesso!</span>
+			</div>
+
+			<form action="/abastecimento/salvar" method="POST" id="formAbastecimento">
+
+				<!-- Bloco 1: Veículo, Data e Odômetro -->
+				<div class="form-section-box">
+					<div class="section-header-label">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">directions_car</span>
+						<span>Veículo e Quilometragem</span>
+					</div>
+
+					<div class="fields-grid">
+						<!-- Veículo -->
+						<div class="field-cell span-12">
+							<label class="form-label-sys" for="cd_veiculo">Veículo *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">directions_car</span>
+								<select class="form-select form-select-sys"
+										id="cd_veiculo"
+										name="cd_veiculo"
+										required="required">
+									<option value="" selected="selected" disabled="disabled">Selecione o veículo...</option>
+									<option th:each="v : ${veiculos}"
+											th:text="${v.fabricante} + ' - ' + ${v.placa}"
+											th:value="${v.cdVeiculo}"></option>
+								</select>
+							</div>
+						</div>
+
+						<!-- Data -->
+						<div class="field-cell span-6">
+							<label class="form-label-sys" for="dt_abastecimento">Data *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">calendar_today</span>
+								<input type="date"
+									   class="form-control-sys"
+									   id="dt_abastecimento"
+									   name="dt_abastecimento"
+									   th:value="${data}"
+									   required="required" />
+							</div>
+						</div>
+
+						<!-- KM Atual -->
+						<div class="field-cell span-6">
+							<label class="form-label-sys" for="km_atual">KM Atual *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">speed</span>
+								<input type="number"
+									   step="0.01"
+									   min="0"
+									   inputmode="decimal"
+									   class="form-control-sys form-control-num"
+									   id="km_atual"
+									   name="km_atual"
+									   placeholder="0,00"
+									   required="required" />
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Bloco 2: Volume e Valor do Combustível -->
+				<div class="form-section-box" style="margin-bottom: 0;">
+					<div class="section-header-label">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">water_drop</span>
+						<span>Volume e Valores do Comprovante</span>
+					</div>
+
+					<div class="fields-grid">
+						<!-- Litros -->
+						<div class="field-cell span-6">
+							<label class="form-label-sys" for="litros">Litros *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">water_drop</span>
+								<input type="number"
+									   step="0.001"
+									   min="0"
+									   inputmode="decimal"
+									   class="form-control-sys form-control-num"
+									   id="litros"
+									   name="litros"
+									   placeholder="0,000"
+									   required="required" />
+							</div>
+						</div>
+
+						<!-- Valor Litro -->
+						<div class="field-cell span-6">
+							<label class="form-label-sys" for="vl_litro">Valor Litro (R$) *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">payments</span>
+								<input type="number"
+									   step="0.001"
+									   min="0"
+									   inputmode="decimal"
+									   class="form-control-sys form-control-num"
+									   id="vl_litro"
+									   name="vl_litro"
+									   placeholder="0,000"
+									   required="required" />
+							</div>
+						</div>
+					</div>
+
+					<!-- Prévia Automática do Valor Total para Conferência do Cupom -->
+					<div class="total-preview-strip" aria-live="polite">
+						<span class="total-preview-label">
+							<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px; color: #0d9488;">calculate</span>
+							<span>Total Estimado do Cupom</span>
+						</span>
+						<span class="total-preview-amount" id="totalAbastecimentoPreview">R$ 0,00</span>
+					</div>
+				</div>
+
+				<!-- Barra de Ações -->
+				<div class="actions-footer">
+					<a href="/" class="btn-sys btn-sys-home">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">home</span>
+						<span>Home</span>
+					</a>
+
+					<button type="reset" class="btn-sys btn-sys-reset" id="btnLimparAbastecimento">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">restart_alt</span>
+						<span>Limpar</span>
+					</button>
+
+					<button type="submit" class="btn-sys btn-sys-primary">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">check_circle</span>
+						<span>Salvar</span>
+					</button>
+				</div>
+
+			</form>
+		</section>
+	</main>
+
+	<script>
+		(function () {
+			const litrosInput = document.getElementById('litros');
+			const vlLitroInput = document.getElementById('vl_litro');
+			const previewEl = document.getElementById('totalAbastecimentoPreview');
+			const formEl = document.getElementById('formAbastecimento');
+
+			function atualizarTotalPreview() {
+				if (!litrosInput || !vlLitroInput || !previewEl) return;
+				const litros = parseFloat(litrosInput.value) || 0;
+				const vlLitro = parseFloat(vlLitroInput.value) || 0;
+				const total = litros * vlLitro;
+				previewEl.textContent = total.toLocaleString('pt-BR', {
+					style: 'currency',
+					currency: 'BRL'
+				});
+			}
+
+			if (litrosInput && vlLitroInput) {
+				litrosInput.addEventListener('input', atualizarTotalPreview);
+				vlLitroInput.addEventListener('input', atualizarTotalPreview);
+			}
+
+			if (formEl) {
+				formEl.addEventListener('reset', function () {
+					setTimeout(atualizarTotalPreview, 0);
+				});
+			}
+		})();
+	</script>
 </body>
 </html>
