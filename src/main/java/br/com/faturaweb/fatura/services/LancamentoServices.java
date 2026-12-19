@@ -371,8 +371,7 @@ public class LancamentoServices {
 	}
 
 	public void cadastro(Model model) {
-		Optional<ChaveConfig> chave = chaveRepository
-				.findChaveConfigByDescricao(Chave.SN_CAD_DESPESA_INICIO.toString());
+		Optional<ChaveConfig> chave = chaveRepository	.findChaveConfigByDescricao(Chave.SN_CAD_DESPESA_INICIO.toString());
 		String valorChave = null;
 		if (chave.isPresent()) {
 			valorChave = chave.get().getValor();

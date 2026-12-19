@@ -87,8 +87,8 @@ public class AbastecimentoServices {
 
         BigDecimal kilometragemPercorrida = calculaKmPercorrido(kmMaximo, kmMinimo);
         BigDecimal kilometragemPercorridaNoMes = calculaKmPercorrido(kmMesMaximo, kmMesMinimo);
-        BigDecimal consumoMensal = calculaConsumo(kilometragemPercorridaNoMes, cdVeiculo);
-        BigDecimal consumoMedioGeral = calculaConsumo(kilometragemPercorrida, cdVeiculo);
+        BigDecimal consumoMensal = calculaConsumoMensal(kilometragemPercorridaNoMes, cdVeiculo);
+        BigDecimal consumoMedioGeral = calculaConsumo(kilometragemPercorrida, cdVeiculo);  
         Map<YearMonth, Double> dados=totalizakmPorMes(abastecimentoGeral);
         List<YearMonth> meses = new ArrayList<>(dados.keySet());
         List<Double> valores = new ArrayList<>(dados.values());
@@ -98,7 +98,7 @@ public class AbastecimentoServices {
         model.addAttribute("kmpercorrido", kilometragemPercorrida);
         model.addAttribute("consumomediogeral", consumoMedioGeral);
         model.addAttribute("abastecimentogeral", abastecimentoGeral);
-        model.addAttribute("cosumomensal", consumoMensal);
+        model.addAttribute("cosumomensal", consumoMensal);   //
         model.addAttribute("ultimovalorpago", kmMaximo.get().getVlLitro());
         model.addAttribute("meses",meses);
         model.addAttribute("valores",valores);
@@ -172,8 +172,18 @@ public class AbastecimentoServices {
     }
 
     public BigDecimal calculaConsumo(BigDecimal kmPercorrido, Long cdVeiculo){
-        List<Abastecimento> abastecimentoGeral = repository.todosOsAbastecimentosNoMes(cdVeiculo);
+        //List<Abastecimento> abastecimentoGeral = repository.todosOsAbastecimentosNoMes(cdVeiculo);
+    	List<Abastecimento> abastecimentoGeral = repository.todosOsAbastecimentos(cdVeiculo);
         BigDecimal consumo = BigDecimal.ZERO;
+        if (!abastecimentoGeral.isEmpty()){
+           BigDecimal litros = abastecimentoGeral.stream().map(Abastecimento ::getLitros).reduce(BigDecimal.ZERO, BigDecimal::add);
+           consumo = kmPercorrido.divide(litros,3,RoundingMode.HALF_UP);
+        }
+        return consumo;
+    }
+    public BigDecimal calculaConsumoMensal(BigDecimal kmPercorrido, Long cdVeiculo){
+    List<Abastecimento> abastecimentoGeral = repository.todosOsAbastecimentosNoMes(cdVeiculo);    
+    BigDecimal consumo = BigDecimal.ZERO;
         if (!abastecimentoGeral.isEmpty()){
            BigDecimal litros = abastecimentoGeral.stream().map(Abastecimento ::getLitros).reduce(BigDecimal.ZERO, BigDecimal::add);
            consumo = kmPercorrido.divide(litros,3,RoundingMode.HALF_UP);

@@ -11,17 +11,31 @@ import java.util.Optional;
 public interface FormaDePagamentoRepository extends CrudRepository<FormaDePagamento, Long> {
 
 	//@Query("Select fp from FormaDePagamento fp")
-    @Query(value = " SELECT fp.* "                                           +
-                   " FROM forma_pagto fp "                                   +
-                   " JOIN chave_config cc   ON cc.chave = 'FIXA_LANCAMENTO'" +
-                   " WHERE cc.valor = 'T' " +
-                   "  OR fp.descricao = CASE ifnull(cc.valor,'DE') "         +
-                   "                    WHEN 'C'  THEN 'Crédito'   "         +
-                   "                    WHEN 'D'  THEN 'Dinheiro'  "         +
-                   "                    WHEN 'DE' THEN 'Débito'    "         +
-                   " END;", nativeQuery = true)
+
+
+	@Query(value = "  SELECT fp.*  																																																									"
+
+			+ "						 FROM forma_pagto fp   																																																			"
+
+			+ "							 WHERE EXISTS (        SELECT 1      																																														"
+
+			+ "																					 FROM chave_config cc       																																			"
+
+			+ "																							 WHERE cc.chave = 'FIXA_LANCAMENTO'        																									"
+
+			+ "																														  AND (	    cc.valor = 'T'   OR fp.descricao = CASE IFNULL(cc.valor, 'DE')	            	  	"
+
+			+ "																																																	     	 	WHEN 'C'  THEN 'Crédito'	                "
+
+			+ "																																																		  		WHEN 'D'  THEN 'Dinheiro'	                "
+
+			+ "																																																		   		 WHEN 'DE' THEN 'Débito'		          	"
+
+			+ "																																																		  END  )   )   "
+
+			, nativeQuery = true)
+
     List<FormaDePagamento> findAllFormasDePagamento();
-	
 	
 	@Query("Select fp from FormaDePagamento fp where fp.descricao =:descricao ")
    Optional<FormaDePagamento> findByDescricaoFormaDePagamento(String descricao);

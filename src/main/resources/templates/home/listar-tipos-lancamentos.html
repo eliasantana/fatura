@@ -1,63 +1,622 @@
 <!DOCTYPE html>
-<html>
-<head th:replace="~{fragmento :: head('Tipos de Laçamento')}">
-<meta charset="UTF-8">
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragmento :: head('Tipos de Lançamento')}">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Tipos de Lançamento</title>
 </head>
-<body>
-	<nav th:replace="~{navfragment:: nav }"></nav>
-	<div class="card">
-		<div class="card-header">Tipos de Lançamento</div>
-		<div class="card-body">
-			<h5 class="card-title">Listagem de Tipos de Lançamentos</h5>
-			<p class="card-text"></p>
-			<table class="table table-striped table-hover">
-				<thead>
-					<tr>
-						<th scope="col" style="width: 20px;">Código</th>
-						<th></th>
-						<th scope="col" style="width: 60%;">Descrição</th>
-						<th scope="col" >Ação</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr th:each="tipolancamento: ${tipolancamentos}">
-						<th scope="row" th:text="${tipolancamento.cdTipoLancamento}"></th>
-						<td><span th:if="${tipolancamento.dsTipoLancamento}=='Moradia'" style="color: red;"  class="material-icons">home</span>
-						<span th:if="${tipolancamento.dsTipoLancamento}=='Pessoal'" style="color:blue;"  class="material-icons">face</span>
-						<span th:if="${tipolancamento.dsTipoLancamento}=='Veículo'" style="color:green;"  class="material-icons">directions_car</span>
-						<span th:if="${tipolancamento.dsTipoLancamento}=='Alimentação'" style="color:navy;"  class="material-icons">restaurant_menu</span>
-						</td>
-						<td th:text="${tipolancamento.dsTipoLancamento}">k
-						
-						</td>
-						
-						<td>
-							<a href="/tipolancamento/excluir/" th:href="@{'/tipolancamento/excluir/'+ ${tipolancamento.cdTipoLancamento}}" class="btn btn-danger">Excluir</a>
-							<a href="/tipolancamento/alterar/" th:href="@{'/tipolancamento/alterar/' + ${tipolancamento.cdTipoLancamento}}" class="btn btn-warning">Alterar</a>						
-						</td>
-					</tr>
-				</tbody>
-			</table>
-			<a href="/" class="btn btn-success">Home
-		    	<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-house-door" viewBox="0 0 16 16">
-		 				 <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4H2.5z"/>
-				</svg>
-		    </a>
-			<a href="/tipolancamento/cadastro" class="btn btn-primary">Cadastrar</a>
-			<a href="/tipolancamento/relatorio/pdf" class="btn btn-secondary">Imprimir
-				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-printer" viewBox="0 0 16 16">
- 					 <path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"/>
- 					 <path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2H5zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4V3zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2H5zm7 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1z"/>
-				</svg>
-			</a>
-		</div>
-	</div>
-	<!-- Script necessário para o funcionamento da NavBar-->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script> 
-	<!-- Icons -->
-    <script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>	
-    <script>
-      feather.replace()
-    </script>	
+
+<body class="sysfatura-body">
+	<style type="text/css">
+		body.sysfatura-body,
+		body.sysfatura-body * {
+			box-sizing: border-box;
+		}
+
+		body.sysfatura-body {
+			min-height: 100dvh;
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			background-color: var(--sys-bg-pagina, #f1f5f9);
+			background-image:
+				radial-gradient(circle at top right, rgba(13, 148, 136, 0.14), transparent 46%),
+				radial-gradient(circle at bottom left, rgba(6, 78, 59, 0.10), transparent 46%);
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			color: var(--sys-texto-principal, #0f172a);
+			overflow-x: hidden;
+		}
+
+		.nav-wrapper {
+			width: 100%;
+			position: relative;
+			z-index: 20;
+		}
+
+		.sys-main {
+			flex: 1;
+			width: 100%;
+			max-width: 1120px;
+			margin: 0 auto;
+			padding: 1.25rem 0.9rem 2.75rem;
+		}
+
+		@media (min-width: 768px) {
+			.sys-main {
+				padding: 2rem 1.5rem 3rem;
+			}
+		}
+
+		/* Cartão Principal */
+		.sys-card {
+			width: 100%;
+			background: #ffffff;
+			border-radius: 1.35rem;
+			padding: 1.45rem 1.1rem;
+			box-shadow: 0 20px 45px rgba(6, 78, 59, 0.10);
+			border: 1px solid rgba(13, 148, 136, 0.18);
+			margin-bottom: 1.5rem;
+		}
+
+		@media (min-width: 576px) {
+			.sys-card {
+				padding: 2.15rem 2.1rem;
+			}
+		}
+
+		/* Cabeçalho Hero */
+		.card-hero {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			padding-bottom: 1.3rem;
+			margin-bottom: 1.35rem;
+			border-bottom: 1px solid #e2e8f0;
+			gap: 0.9rem;
+		}
+
+		@media (min-width: 640px) {
+			.card-hero {
+				flex-direction: row;
+				justify-content: space-between;
+				text-align: left;
+			}
+		}
+
+		.hero-left {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		@media (min-width: 640px) {
+			.hero-left {
+				flex-direction: row;
+				gap: 1rem;
+			}
+		}
+
+		.hero-icon-badge {
+			width: 58px;
+			height: 58px;
+			min-width: 58px;
+			border-radius: 1rem;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			color: #ffffff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28);
+		}
+
+		.card-kicker {
+			display: inline-block;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: #0d9488;
+			margin-bottom: 0.15rem;
+		}
+
+		.card-title-sys {
+			font-size: 1.45rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0;
+			line-height: 1.2;
+		}
+
+		.card-subtitle-sys {
+			font-size: 0.85rem;
+			color: #475569;
+			margin: 0.2rem 0 0 0;
+		}
+
+		.hero-actions {
+			display: flex;
+			flex-direction: column;
+			gap: 0.6rem;
+			width: 100%;
+		}
+
+		@media (min-width: 640px) {
+			.hero-actions {
+				flex-direction: row;
+				flex-wrap: wrap;
+				justify-content: flex-end;
+				width: auto;
+			}
+		}
+
+		/* Botões Padronizados */
+		.btn-sys {
+			width: 100%;
+			min-height: 44px;
+			padding: 0.55rem 1.15rem;
+			border-radius: 0.85rem;
+			font-size: 0.88rem;
+			font-weight: 700;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.42rem;
+			text-decoration: none;
+			border: 1.5px solid transparent;
+			cursor: pointer;
+			transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+		}
+
+		@media (min-width: 640px) {
+			.btn-sys {
+				width: auto;
+			}
+		}
+
+		.btn-sys:active {
+			transform: scale(0.98);
+		}
+
+		.btn-sys-primary {
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border-color: #0d9488;
+			color: #ffffff;
+			box-shadow: 0 6px 16px rgba(13, 148, 136, 0.24);
+		}
+
+		.btn-sys-primary:hover {
+			background: linear-gradient(135deg, #043927 0%, #0f766e 100%);
+			color: #ffffff;
+		}
+
+		.btn-sys-print {
+			background-color: #ecfdf5;
+			border-color: #6ee7b7;
+			color: #065f46;
+		}
+
+		.btn-sys-print:hover {
+			background-color: #d1fae5;
+			color: #043927;
+		}
+
+		.btn-sys-home {
+			background-color: #f1f5f9;
+			border-color: #cbd5e1;
+			color: #334155;
+		}
+
+		.btn-sys-home:hover {
+			background-color: #e2e8f0;
+			color: #0f172a;
+		}
+
+		/* Ícones de Categoria */
+		.cat-icon-badge {
+			width: 38px;
+			height: 38px;
+			min-width: 38px;
+			border-radius: 0.75rem;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.cat-moradia   { background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+		.cat-pessoal   { background-color: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+		.cat-veiculo   { background-color: #dcfce7; color: #059669; border: 1px solid #86efac; }
+		.cat-alimentao { background-color: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
+		.cat-padrao    { background-color: #f0fdf4; color: #0d9488; border: 1px solid #a7f3d0; }
+
+		/* Tabela Desktop / Tablet (>= 768px) */
+		.desktop-table-wrap {
+			display: none;
+		}
+
+		@media (min-width: 768px) {
+			.desktop-table-wrap {
+				display: block;
+			}
+		}
+
+		#tiposLancamentoTable {
+			width: 100% !important;
+			margin-top: 0.35rem !important;
+			border-collapse: separate;
+			border-spacing: 0;
+		}
+
+		#tiposLancamentoTable thead th {
+			background-color: #f8fafc;
+			color: #064e3b;
+			font-size: 0.75rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			padding: 0.85rem 0.8rem;
+			border-top: 1px solid #e2e8f0;
+			border-bottom: 2px solid #cbd5e1;
+			white-space: nowrap;
+		}
+
+		#tiposLancamentoTable tbody td,
+		#tiposLancamentoTable tbody th {
+			padding: 0.85rem 0.8rem;
+			font-size: 0.92rem;
+			color: #0f172a;
+			vertical-align: middle;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		#tiposLancamentoTable tbody tr:hover {
+			background-color: #f0fdf4 !important;
+		}
+
+		#tiposLancamentoTable tbody th:first-child {
+			font-weight: 700;
+			color: #475569;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.descricao-texto {
+			font-weight: 700;
+			color: #0f172a;
+		}
+
+		/* Ações por Linha */
+		.row-actions-group {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.45rem;
+			flex-wrap: nowrap;
+		}
+
+		.btn-row-action {
+			min-height: 38px;
+			padding: 0.4rem 0.78rem;
+			border-radius: 0.68rem;
+			font-size: 0.82rem;
+			font-weight: 700;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.32rem;
+			text-decoration: none;
+			border: 1.5px solid transparent;
+			transition: transform 0.14s ease, background-color 0.15s ease;
+		}
+
+		.btn-row-action:active {
+			transform: scale(0.95);
+		}
+
+		.btn-row-edit {
+			background-color: #fffbeb;
+			border-color: #fde68a;
+			color: #b45309;
+		}
+
+		.btn-row-edit:hover {
+			background-color: #fef3c7;
+			color: #92400e;
+		}
+
+		.btn-row-delete {
+			background-color: #fef2f2;
+			border-color: #fecaca;
+			color: #dc2626;
+		}
+
+		.btn-row-delete:hover {
+			background-color: #fee2e2;
+			color: #991b1b;
+		}
+
+		/* Cards Mobile-First (< 768px) */
+		.mobile-cards-list {
+			display: flex;
+			flex-direction: column;
+			gap: 0.85rem;
+		}
+
+		@media (min-width: 768px) {
+			.mobile-cards-list {
+				display: none;
+			}
+		}
+
+		.tipo-mobile-card {
+			background: #f8fafc;
+			border: 1px solid #e2e8f0;
+			border-radius: 1rem;
+			padding: 1rem;
+			display: flex;
+			flex-direction: column;
+			gap: 0.75rem;
+		}
+
+		.tipo-mobile-top {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.65rem;
+		}
+
+		.tipo-mobile-info {
+			display: flex;
+			align-items: center;
+			gap: 0.7rem;
+			min-width: 0;
+		}
+
+		.tipo-mobile-title {
+			font-size: 0.98rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0;
+			word-break: break-word;
+		}
+
+		.tipo-mobile-code {
+			font-size: 0.76rem;
+			font-weight: 700;
+			color: #64748b;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.tipo-mobile-actions {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 0.5rem;
+			padding-top: 0.5rem;
+			border-top: 1px solid #e2e8f0;
+		}
+
+		/* Estado Vazio */
+		.empty-state-box {
+			text-align: center;
+			padding: 2.25rem 1rem;
+			background-color: #f8fafc;
+			border: 1px dashed #cbd5e1;
+			border-radius: 1rem;
+			color: #475569;
+		}
+
+		/* Rodapé de Ações */
+		.actions-footer {
+			border-top: 1px dashed #cbd5e1;
+			margin-top: 1.5rem;
+			padding-top: 1.25rem;
+			display: flex;
+			flex-direction: column;
+			gap: 0.7rem;
+		}
+
+		@media (min-width: 640px) {
+			.actions-footer {
+				flex-direction: row;
+				flex-wrap: wrap;
+				justify-content: flex-start;
+				align-items: center;
+			}
+		}
+	</style>
+
+	<!-- Nav Bar -->
+	<header class="nav-wrapper">
+		<nav th:replace="~{navfragment:: nav }"></nav>
+	</header>
+
+	<main class="sys-main">
+		<section class="sys-card" aria-labelledby="titulo-lista-tipos-lancamento">
+
+			<!-- Cabeçalho Hero -->
+			<div class="card-hero">
+				<div class="hero-left">
+					<div class="hero-icon-badge" aria-hidden="true">
+						<span class="material-symbols-outlined" style="font-size: 30px;">category</span>
+					</div>
+					<div>
+						<span class="card-kicker">Plano de Contas & Categorias</span>
+						<h1 id="titulo-lista-tipos-lancamento" class="card-title-sys">Listagem de Tipos de Lançamentos</h1>
+						<p class="card-subtitle-sys">Gerencie as categorias utilizadas para classificar suas movimentações</p>
+					</div>
+				</div>
+
+				<div class="hero-actions">
+					<a href="/tipolancamento/cadastro" class="btn-sys btn-sys-primary">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">add_circle</span>
+						<span>Cadastrar</span>
+					</a>
+					<a href="/tipolancamento/relatorio/pdf" class="btn-sys btn-sys-print">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">print</span>
+						<span>Imprimir</span>
+					</a>
+				</div>
+			</div>
+
+			<!-- Estado Vazio -->
+			<div class="empty-state-box" th:if="${#lists.isEmpty(tipolancamentos)}" role="status">
+				<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 36px; color: #0d9488; margin-bottom: 0.4rem;">label_off</span>
+				<p style="font-weight: 700; color: #0f172a; margin: 0 0 0.25rem 0;">Nenhum tipo de lançamento cadastrado</p>
+				<p style="font-size: 0.86rem; margin: 0 0 1rem 0;">Cadastre categorias como Moradia, Pessoal, Veículo ou Alimentação.</p>
+				<a href="/tipolancamento/cadastro" class="btn-sys btn-sys-primary">
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">add_circle</span>
+					<span>Cadastrar Tipo de Lançamento</span>
+				</a>
+			</div>
+
+			<!-- Listagem Desktop / Tablet (>= 768px) -->
+			<div class="desktop-table-wrap table-responsive" th:if="${not #lists.isEmpty(tipolancamentos)}">
+				<table id="tiposLancamentoTable" class="table table-striped table-hover w-100">
+					<thead>
+						<tr>
+							<th scope="col" style="width: 110px;">Código</th>
+							<th scope="col" style="width: 64px; text-align: center;">Ícone</th>
+							<th scope="col">Descrição</th>
+							<th scope="col" style="width: 220px; text-align: center;">Ação</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="tipolancamento : ${tipolancamentos}">
+							<th scope="row" th:text="${tipolancamento.cdTipoLancamento}">1</th>
+							<td style="text-align: center;">
+								<span th:if="${tipolancamento.dsTipoLancamento == 'Moradia'}"
+									  class="cat-icon-badge cat-moradia"
+									  aria-hidden="true">
+									<span class="material-symbols-outlined" style="font-size: 20px;">home</span>
+								</span>
+								<span th:if="${tipolancamento.dsTipoLancamento == 'Pessoal'}"
+									  class="cat-icon-badge cat-pessoal"
+									  aria-hidden="true">
+									<span class="material-symbols-outlined" style="font-size: 20px;">face</span>
+								</span>
+								<span th:if="${tipolancamento.dsTipoLancamento == 'Veículo'}"
+									  class="cat-icon-badge cat-veiculo"
+									  aria-hidden="true">
+									<span class="material-symbols-outlined" style="font-size: 20px;">directions_car</span>
+								</span>
+								<span th:if="${tipolancamento.dsTipoLancamento == 'Alimentação'}"
+									  class="cat-icon-badge cat-alimentao"
+									  aria-hidden="true">
+									<span class="material-symbols-outlined" style="font-size: 20px;">restaurant_menu</span>
+								</span>
+								<span th:if="${tipolancamento.dsTipoLancamento != 'Moradia'
+										   and tipolancamento.dsTipoLancamento != 'Pessoal'
+										   and tipolancamento.dsTipoLancamento != 'Veículo'
+										   and tipolancamento.dsTipoLancamento != 'Alimentação'}"
+									  class="cat-icon-badge cat-padrao"
+									  aria-hidden="true">
+									<span class="material-symbols-outlined" style="font-size: 20px;">label</span>
+								</span>
+							</td>
+							<td>
+								<span class="descricao-texto" th:text="${tipolancamento.dsTipoLancamento}">Descrição</span>
+							</td>
+							<td style="text-align: center;">
+								<div class="row-actions-group">
+									<a th:href="@{'/tipolancamento/alterar/' + ${tipolancamento.cdTipoLancamento}}"
+									   class="btn-row-action btn-row-edit"
+									   title="Alterar Tipo de Lançamento">
+										<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 17px;">edit_square</span>
+										<span>Alterar</span>
+									</a>
+									<a th:href="@{'/tipolancamento/excluir/' + ${tipolancamento.cdTipoLancamento}}"
+									   class="btn-row-action btn-row-delete"
+									   title="Excluir Tipo de Lançamento">
+										<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 17px;">delete</span>
+										<span>Excluir</span>
+									</a>
+								</div>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<!-- Listagem Mobile-First em Cards (< 768px) -->
+			<div class="mobile-cards-list" th:if="${not #lists.isEmpty(tipolancamentos)}">
+				<article class="tipo-mobile-card" th:each="tipolancamento : ${tipolancamentos}">
+					<div class="tipo-mobile-top">
+						<div class="tipo-mobile-info">
+							<span th:if="${tipolancamento.dsTipoLancamento == 'Moradia'}"
+								  class="cat-icon-badge cat-moradia"
+								  aria-hidden="true">
+								<span class="material-symbols-outlined" style="font-size: 20px;">home</span>
+							</span>
+							<span th:if="${tipolancamento.dsTipoLancamento == 'Pessoal'}"
+								  class="cat-icon-badge cat-pessoal"
+								  aria-hidden="true">
+								<span class="material-symbols-outlined" style="font-size: 20px;">face</span>
+							</span>
+							<span th:if="${tipolancamento.dsTipoLancamento == 'Veículo'}"
+								  class="cat-icon-badge cat-veiculo"
+								  aria-hidden="true">
+								<span class="material-symbols-outlined" style="font-size: 20px;">directions_car</span>
+							</span>
+							<span th:if="${tipolancamento.dsTipoLancamento == 'Alimentação'}"
+								  class="cat-icon-badge cat-alimentao"
+								  aria-hidden="true">
+								<span class="material-symbols-outlined" style="font-size: 20px;">restaurant_menu</span>
+							</span>
+							<span th:if="${tipolancamento.dsTipoLancamento != 'Moradia'
+									   and tipolancamento.dsTipoLancamento != 'Pessoal'
+									   and tipolancamento.dsTipoLancamento != 'Veículo'
+									   and tipolancamento.dsTipoLancamento != 'Alimentação'}"
+								  class="cat-icon-badge cat-padrao"
+								  aria-hidden="true">
+								<span class="material-symbols-outlined" style="font-size: 20px;">label</span>
+							</span>
+
+							<div>
+								<div class="tipo-mobile-code" th:text="'#' + ${tipolancamento.cdTipoLancamento}">#1</div>
+								<h2 class="tipo-mobile-title" th:text="${tipolancamento.dsTipoLancamento}">Descrição</h2>
+							</div>
+						</div>
+					</div>
+
+					<div class="tipo-mobile-actions">
+						<a th:href="@{'/tipolancamento/alterar/' + ${tipolancamento.cdTipoLancamento}}"
+						   class="btn-row-action btn-row-edit">
+							<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 17px;">edit_square</span>
+							<span>Alterar</span>
+						</a>
+						<a th:href="@{'/tipolancamento/excluir/' + ${tipolancamento.cdTipoLancamento}}"
+						   class="btn-row-action btn-row-delete">
+							<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 17px;">delete</span>
+							<span>Excluir</span>
+						</a>
+					</div>
+				</article>
+			</div>
+
+			<!-- Barra de Ações Inferior -->
+			<div class="actions-footer">
+				<a href="/" class="btn-sys btn-sys-home">
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">home</span>
+					<span>Home</span>
+				</a>
+				<a href="/tipolancamento/cadastro" class="btn-sys btn-sys-primary">
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">add_circle</span>
+					<span>Cadastrar</span>
+				</a>
+				<a href="/tipolancamento/relatorio/pdf" class="btn-sys btn-sys-print">
+					<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">print</span>
+					<span>Imprimir</span>
+				</a>
+			</div>
+
+		</section>
+	</main>
+
+	<script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
+	<script>
+		if (typeof feather !== 'undefined') {
+			feather.replace();
+		}
+	</script>
 </body>
 </html>

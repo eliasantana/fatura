@@ -1,155 +1,844 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/html">
- <head th:replace="~{fragmento :: head('Cadastro de Veículos') }">
-<meta charset="UTF-8">
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragmento :: head('Cadastro de Veículos') }">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Manutenções de Veículos</title>
 </head>
-<body>
- <!-- Nav Bar -->
-    <nav th:replace="~{navfragment:: nav }"></nav>
-	<div class="container-fluid">
-		<div class="card mt-1" th:if="${operacao=='C'}">
-			<div class="card-header">Manutenções</div>
-			<div class="card-body">
-				<h5 class="card-title">Cadastro</h5>
-				<p class="card-text">
-				<div class="container">
-					<form method="post" action="/manutencao/adicionar">
-						<label class="label-form" for="cdManutencao">Código</label>
-						<input type="text"  id="cdManutencao" name="cdManutencao" th:value="${manutencao.cdManutencao}" th:field="*{manutencao.cdManutencao}"  class="form-control" readonly>
-						<label class="label-form" for="veiculo">Vecículo</label>
-						<select class="form-select mt-3" id="veiculo" name="veiculo" aria-label="Default select example" required>
-							<option selected>Selecione um Veículo</option>
-							<option th:each="veiculos : ${veiculos}"  th:text="${veiculos.fabricante}+' - '+${veiculos.modelo}+' - '+ ${veiculos.placa}" th:value="${veiculos.cdVeiculo}">One</option>
-						</select>
-                        <select class="form-select mt-3" id="fornecedor" name="fornecedor" aria-label="Default select example" required>
-                            <option selected>Selecione um Fornecedor</option>
-                            <option th:each="fornecedor : ${fornecedores}"  th:text="${fornecedor.nmFornecedor}" th:value="${fornecedor.cdFornecedor}">One</option>
-                        </select>
-						<label class="label-form" for="km">Manutenção KM</label>
-						<input type="number"  id="km" name="km" th:value="${manutencao.km}" th:field="*{manutencao.km}"  class="form-control mt-3" required>
-						<a th:href="@{'/'}" class="btn btn-primary gray mt-3">
-							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-house-door-fill" viewBox="0 0 16 16">
-								<path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5"/>
-							</svg>&nbsp;Home
-						</a>
-						<button type="submit" class="btn btn-primary mt-3">
-							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-square-fill" viewBox="0 0 16 16">
-								<path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm6.5 4.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3a.5.5 0 0 1 1 0"/>
-							</svg>&nbsp;Adicionar
-						</button>
-						<a href="/manutencao/pesquisar" class="btn btn-primary mt-3 red">
-							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
-								<path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
-							</svg>&nbsp;Pesquisar
-						</a>
-					</form>
+
+<body class="sysfatura-body">
+	<style type="text/css">
+		body.sysfatura-body,
+		body.sysfatura-body * {
+			box-sizing: border-box;
+		}
+
+		body.sysfatura-body {
+			min-height: 100dvh;
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			background-color: var(--sys-bg-pagina, #f1f5f9);
+			background-image:
+				radial-gradient(circle at top right, rgba(13, 148, 136, 0.14), transparent 46%),
+				radial-gradient(circle at bottom left, rgba(6, 78, 59, 0.10), transparent 46%);
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			color: var(--sys-texto-principal, #0f172a);
+		}
+
+		.nav-wrapper {
+			width: 100%;
+			position: relative;
+			z-index: 20;
+		}
+
+		.sys-main {
+			flex: 1;
+			width: 100%;
+			max-width: 1220px;
+			margin: 0 auto;
+			padding: 1.25rem 0.9rem 2.75rem;
+		}
+
+		@media (min-width: 768px) {
+			.sys-main {
+				padding: 2rem 1.5rem 3rem;
+			}
+		}
+
+		/* Cartão Principal */
+		.sys-card {
+			width: 100%;
+			background: #ffffff;
+			border-radius: 1.35rem;
+			padding: 1.45rem 1.1rem;
+			box-shadow: 0 20px 45px rgba(6, 78, 59, 0.10);
+			border: 1px solid rgba(13, 148, 136, 0.18);
+			margin-bottom: 1.5rem;
+		}
+
+		@media (min-width: 576px) {
+			.sys-card {
+				padding: 2.15rem 2.1rem;
+			}
+		}
+
+		/* Cabeçalho Hero */
+		.card-hero {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			padding-bottom: 1.3rem;
+			margin-bottom: 1.35rem;
+			border-bottom: 1px solid #e2e8f0;
+			gap: 0.9rem;
+		}
+
+		@media (min-width: 640px) {
+			.card-hero {
+				flex-direction: row;
+				justify-content: space-between;
+				text-align: left;
+			}
+		}
+
+		.hero-left {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		@media (min-width: 640px) {
+			.hero-left {
+				flex-direction: row;
+				gap: 1rem;
+			}
+		}
+
+		.hero-icon-badge {
+			width: 58px;
+			height: 58px;
+			min-width: 58px;
+			border-radius: 1rem;
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			color: #ffffff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28);
+		}
+
+		.card-kicker {
+			display: inline-block;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: #0d9488;
+			margin-bottom: 0.15rem;
+		}
+
+		.card-title-sys {
+			font-size: 1.45rem;
+			font-weight: 800;
+			color: #064e3b;
+			margin: 0;
+			line-height: 1.2;
+		}
+
+		.card-subtitle-sys {
+			font-size: 0.85rem;
+			color: #475569;
+			margin: 0.2rem 0 0 0;
+		}
+
+		.soft-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			font-size: 0.76rem;
+			font-weight: 700;
+			padding: 0.42rem 0.85rem;
+			border-radius: 999px;
+			background-color: #ecfdf5;
+			color: #064e3b;
+			border: 1px solid #a7f3d0;
+			white-space: nowrap;
+		}
+
+		/* Alerta Thymeleaf (${msg}) */
+		.alert-sys-info {
+			display: flex;
+			align-items: center;
+			gap: 0.65rem;
+			background-color: #ecfdf5;
+			border: 1px solid #a7f3d0;
+			color: #064e3b;
+			border-radius: 0.9rem;
+			padding: 0.85rem 1rem;
+			font-size: 0.88rem;
+			font-weight: 600;
+			margin-bottom: 1.15rem;
+		}
+
+		/* Superfícies de Seção */
+		.form-section-box {
+			width: 100%;
+			background-color: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 1rem;
+			padding: 1.3rem 1.1rem;
+			margin-bottom: 1.2rem;
+			box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+		}
+
+		@media (min-width: 576px) {
+			.form-section-box {
+				padding: 1.5rem 1.65rem;
+			}
+		}
+
+		.section-header-label {
+			display: flex;
+			align-items: center;
+			gap: 0.45rem;
+			font-size: 0.74rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			color: #0d9488;
+			padding-bottom: 0.75rem;
+			margin-bottom: 1.15rem;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		/* Grid Responsivo Mobile-First */
+		.fields-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 1.15rem;
+			width: 100%;
+		}
+
+		@media (min-width: 768px) {
+			.fields-grid {
+				grid-template-columns: repeat(12, minmax(0, 1fr));
+				gap: 1.25rem;
+			}
+
+			.span-3 { grid-column: span 3; }
+			.span-4 { grid-column: span 4; }
+			.span-5 { grid-column: span 5; }
+			.span-6 { grid-column: span 6; }
+			.span-7 { grid-column: span 7; }
+			.span-8 { grid-column: span 8; }
+			.span-9 { grid-column: span 9; }
+			.span-12 { grid-column: span 12; }
+		}
+
+		.field-cell {
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			min-width: 0;
+		}
+
+		.form-label-sys {
+			display: block;
+			width: 100%;
+			font-size: 0.85rem;
+			font-weight: 600;
+			color: #0f172a;
+			margin-bottom: 0.4rem;
+		}
+
+		.input-icon-wrap {
+			position: relative;
+			display: block;
+			width: 100%;
+		}
+
+		.field-icon {
+			position: absolute;
+			left: 0.95rem;
+			top: 50%;
+			transform: translateY(-50%);
+			color: #475569;
+			font-size: 1.22rem;
+			pointer-events: none;
+			z-index: 4;
+			transition: color 0.2s ease;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys,
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys {
+			display: block !important;
+			width: 100% !important;
+			min-width: 100% !important;
+			max-width: 100% !important;
+			height: 50px !important;
+			min-height: 50px !important;
+			margin: 0 !important;
+			padding: 0.65rem 1rem 0.65rem 2.8rem !important;
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+			font-size: 0.98rem !important;
+			line-height: 1.4 !important;
+			border-radius: 0.85rem !important;
+			border: 1.5px solid #cbd5e1 !important;
+			background-color: #f8fafc !important;
+			color: #0f172a !important;
+			box-shadow: none !important;
+			outline: none !important;
+			box-sizing: border-box !important;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+		}
+
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys {
+			padding-right: 2.35rem !important;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys:focus,
+		body.sysfatura-body form .input-icon-wrap select.form-select-sys:focus {
+			border-color: #0d9488 !important;
+			background-color: #ffffff !important;
+			box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14) !important;
+		}
+
+		.input-icon-wrap:focus-within .field-icon {
+			color: #0d9488;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-sys[readonly] {
+			background-color: #f1f5f9 !important;
+			color: #475569 !important;
+			border-color: #e2e8f0 !important;
+			cursor: not-allowed;
+		}
+
+		body.sysfatura-body form .input-icon-wrap input.form-control-km {
+			font-weight: 700 !important;
+			font-variant-numeric: tabular-nums;
+			color: #064e3b !important;
+			background-color: #f0fdf4 !important;
+			border-color: #bbf7d0 !important;
+		}
+
+		/* Barra de Ações do Formulário */
+		.actions-footer {
+			border-top: 1px dashed #cbd5e1;
+			margin-top: 1.4rem;
+			padding-top: 1.25rem;
+			display: flex;
+			flex-direction: column;
+			gap: 0.7rem;
+		}
+
+		@media (min-width: 640px) {
+			.actions-footer {
+				flex-direction: row;
+				flex-wrap: wrap;
+				justify-content: flex-end;
+				align-items: center;
+			}
+		}
+
+		.btn-sys {
+			width: 100%;
+			min-height: 48px;
+			padding: 0.65rem 1.35rem;
+			border-radius: 0.9rem;
+			font-size: 0.94rem;
+			font-weight: 700;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.45rem;
+			text-decoration: none;
+			border: 1.5px solid transparent;
+			cursor: pointer;
+			transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+		}
+
+		@media (min-width: 640px) {
+			.btn-sys {
+				width: auto;
+				min-width: 145px;
+			}
+		}
+
+		.btn-sys:active {
+			transform: scale(0.98);
+		}
+
+		.btn-sys-primary {
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border-color: #0d9488;
+			color: #ffffff;
+			box-shadow: 0 8px 20px rgba(13, 148, 136, 0.26);
+		}
+
+		.btn-sys-primary:hover {
+			background: linear-gradient(135deg, #043927 0%, #0f766e 100%);
+			color: #ffffff;
+		}
+
+		.btn-sys-search {
+			background-color: #ecfdf5;
+			border-color: #6ee7b7;
+			color: #065f46;
+		}
+
+		.btn-sys-search:hover {
+			background-color: #d1fae5;
+			color: #043927;
+		}
+
+		.btn-sys-home {
+			background-color: #f1f5f9;
+			border-color: #cbd5e1;
+			color: #334155;
+		}
+
+		.btn-sys-home:hover {
+			background-color: #e2e8f0;
+			color: #0f172a;
+		}
+
+		/* Tabela de Manutenções Cadastradas (#fornecedores) */
+		#fornecedores {
+			width: 100% !important;
+			margin-top: 0.5rem !important;
+			border-collapse: separate;
+			border-spacing: 0;
+		}
+
+		#fornecedores thead th {
+			background-color: #f8fafc;
+			color: #064e3b;
+			font-size: 0.75rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			padding: 0.85rem 0.75rem;
+			border-top: 1px solid #e2e8f0;
+			border-bottom: 2px solid #cbd5e1;
+			white-space: nowrap;
+		}
+
+		#fornecedores tbody td {
+			padding: 0.85rem 0.75rem;
+			font-size: 0.9rem;
+			color: #0f172a;
+			vertical-align: middle;
+			border-bottom: 1px solid #f1f5f9;
+		}
+
+		#fornecedores tbody tr:hover {
+			background-color: #f0fdf4 !important;
+		}
+
+		#fornecedores tbody td:nth-child(1) {
+			font-weight: 700;
+			color: #475569;
+			font-variant-numeric: tabular-nums;
+		}
+
+		#fornecedores tbody td:nth-child(2) {
+			font-weight: 700;
+		}
+
+		#fornecedores tbody td:nth-child(3) {
+			font-weight: 700;
+			color: #064e3b;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+		}
+
+		#fornecedores tbody td:nth-child(5) {
+			font-variant-numeric: tabular-nums;
+			color: #475569;
+			white-space: nowrap;
+		}
+
+		/* Badges de Status Realizado */
+		.status-badge-sys {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.3rem;
+			font-size: 0.76rem;
+			font-weight: 700;
+			padding: 0.3rem 0.7rem;
+			border-radius: 999px;
+			white-space: nowrap;
+		}
+
+		.status-sim {
+			background-color: #dcfce7;
+			color: #166534;
+			border: 1px solid #86efac;
+		}
+
+		.status-nao {
+			background-color: #fef3c7;
+			color: #92400e;
+			border: 1px solid #fcd34d;
+		}
+
+		.status-outro {
+			background-color: #f1f5f9;
+			color: #475569;
+			border: 1px solid #cbd5e1;
+		}
+
+		.row-actions-group {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.4rem;
+			flex-wrap: nowrap;
+		}
+
+		.btn-row-icon {
+			min-width: 38px;
+			min-height: 38px;
+			padding: 0.42rem 0.65rem;
+			border-radius: 0.68rem;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			text-decoration: none;
+			border: 1.5px solid transparent;
+			transition: transform 0.14s ease, background-color 0.15s ease;
+		}
+
+		.btn-row-icon:active {
+			transform: scale(0.95);
+		}
+
+		.btn-row-edit {
+			background-color: #fffbeb;
+			border-color: #fde68a;
+			color: #b45309;
+		}
+
+		.btn-row-edit:hover {
+			background-color: #fef3c7;
+			color: #92400e;
+		}
+
+		.btn-row-delete {
+			background-color: #fef2f2;
+			border-color: #fecaca;
+			color: #dc2626;
+		}
+
+		.btn-row-delete:hover {
+			background-color: #fee2e2;
+			color: #991b1b;
+		}
+
+		.btn-row-add {
+			background-color: #ecfdf5;
+			border-color: #6ee7b7;
+			color: #065f46;
+		}
+
+		.btn-row-add:hover {
+			background-color: #d1fae5;
+			color: #043927;
+		}
+
+		/* DataTables Bootstrap 5 */
+		.dataTables_wrapper .dataTables_length select,
+		.dataTables_wrapper .dataTables_filter input {
+			border: 1.5px solid #cbd5e1;
+			border-radius: 0.7rem;
+			padding: 0.4rem 0.75rem;
+			font-size: 0.86rem;
+			background-color: #f8fafc;
+			min-height: 38px;
+		}
+
+		.dataTables_wrapper .dataTables_filter input:focus,
+		.dataTables_wrapper .dataTables_length select:focus {
+			outline: none;
+			border-color: #0d9488;
+			background-color: #ffffff;
+			box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+		}
+
+		.dataTables_wrapper .dataTables_info,
+		.dataTables_wrapper .dataTables_paginate {
+			font-size: 0.84rem;
+			margin-top: 0.85rem;
+			color: #475569;
+		}
+
+		.dataTables_wrapper .pagination {
+			gap: 0.25rem;
+			flex-wrap: wrap;
+			justify-content: flex-end;
+		}
+
+		.dataTables_wrapper .pagination .page-link {
+			color: #064e3b;
+			border-color: #cbd5e1;
+			border-radius: 0.6rem !important;
+			padding: 0.4rem 0.75rem;
+			font-weight: 600;
+			font-size: 0.84rem;
+		}
+
+		.dataTables_wrapper .pagination .page-item.active .page-link {
+			background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+			border-color: #0d9488;
+			color: #ffffff;
+		}
+	</style>
+
+	<!-- Nav Bar -->
+	<header class="nav-wrapper">
+		<nav th:replace="~{navfragment:: nav }"></nav>
+	</header>
+
+	<main class="sys-main">
+
+		<!-- MODO CADASTRO / EDIÇÃO (operacao == 'C') -->
+		<section class="sys-card" th:if="${operacao=='C'}" aria-labelledby="titulo-cadastro-manutencao">
+
+			<!-- Cabeçalho Hero -->
+			<div class="card-hero">
+				<div class="hero-left">
+					<div class="hero-icon-badge" aria-hidden="true">
+						<span class="material-symbols-outlined" style="font-size: 30px;">build</span>
+					</div>
+					<div>
+						<span class="card-kicker">Manutenção Preventiva & Corretiva</span>
+						<h1 id="titulo-cadastro-manutencao" class="card-title-sys">Manutenções</h1>
+						<p class="card-subtitle-sys">Agende ou registre revisões, trocas de óleo e serviços por quilometragem</p>
+					</div>
+				</div>
+
+				<div>
+					<span class="soft-pill">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 16px;">add_circle</span>
+						<span>Cadastro</span>
+					</span>
 				</div>
 			</div>
-		</div>
-		<!-- iNICIO DO CARD TABELA -->
-		<div class="card mt-1" th:if="${operacao=='P'}">
-			<div class="card-header"></div>
-			<div class="card-body">
-				<h5 class="card-title">Manutenções Cadastradas</h5>
-				<p class="card-text">
-				<div class="container">
-				<div class="alert alert-primary mt-3 mb-3" role="alert" th:if="${msg!=null}" th:text="${msg}">
-					A simple primary alert—check it out!
+
+			<form method="post" action="/manutencao/adicionar" id="formManutencao">
+
+				<div class="form-section-box" style="margin-bottom: 0;">
+					<div class="section-header-label">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">car_repair</span>
+						<span>Dados da Manutenção</span>
+					</div>
+
+					<div class="fields-grid">
+						<!-- Código -->
+						<div class="field-cell span-3">
+							<label class="form-label-sys" for="cdManutencao">Código</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">tag</span>
+								<input type="text"
+									   id="cdManutencao"
+									   name="cdManutencao"
+									   th:value="${manutencao.cdManutencao}"
+									   th:field="*{manutencao.cdManutencao}"
+									   class="form-control-sys"
+									   readonly="readonly" />
+							</div>
+						</div>
+
+						<!-- Veículo -->
+						<div class="field-cell span-9">
+							<label class="form-label-sys" for="veiculo">Veículo *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">directions_car</span>
+								<select class="form-select form-select-sys"
+										id="veiculo"
+										name="veiculo"
+										aria-label="Selecione um Veículo"
+										required="required">
+									<option value="" selected="selected">Selecione um Veículo</option>
+									<option th:each="veiculos : ${veiculos}"
+											th:text="${veiculos.fabricante}+' - '+${veiculos.modelo}+' - '+ ${veiculos.placa}"
+											th:value="${veiculos.cdVeiculo}">One</option>
+								</select>
+							</div>
+						</div>
+
+						<!-- Fornecedor -->
+						<div class="field-cell span-7">
+							<label class="form-label-sys" for="fornecedor">Fornecedor / Oficina *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">storefront</span>
+								<select class="form-select form-select-sys"
+										id="fornecedor"
+										name="fornecedor"
+										aria-label="Selecione um Fornecedor"
+										required="required">
+									<option value="" selected="selected">Selecione um Fornecedor</option>
+									<option th:each="fornecedor : ${fornecedores}"
+											th:text="${fornecedor.nmFornecedor}"
+											th:value="${fornecedor.cdFornecedor}">One</option>
+								</select>
+							</div>
+						</div>
+
+						<!-- Manutenção KM -->
+						<div class="field-cell span-5">
+							<label class="form-label-sys" for="km">Manutenção KM *</label>
+							<div class="input-icon-wrap">
+								<span class="material-symbols-outlined field-icon" aria-hidden="true">speed</span>
+								<input type="number"
+									   id="km"
+									   name="km"
+									   th:value="${manutencao.km}"
+									   th:field="*{manutencao.km}"
+									   class="form-control-sys form-control-km"
+									   placeholder="Ex: 60000"
+									   required="required" />
+							</div>
+						</div>
+					</div>
 				</div>
+
+				<!-- Barra de Ações -->
+				<div class="actions-footer">
+					<a th:href="@{'/'}" class="btn-sys btn-sys-home">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">home</span>
+						<span>Home</span>
+					</a>
+
+					<a href="/manutencao/pesquisar" class="btn-sys btn-sys-search">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">search</span>
+						<span>Pesquisar</span>
+					</a>
+
+					<button type="submit" class="btn-sys btn-sys-primary">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">add_box</span>
+						<span>Adicionar</span>
+					</button>
+				</div>
+			</form>
+		</section>
+
+		<!-- MODO PESQUISA / LISTAGEM (operacao == 'P') -->
+		<section class="sys-card" th:if="${operacao=='P'}" aria-labelledby="titulo-lista-manutencoes">
+
+			<!-- Cabeçalho Hero -->
+			<div class="card-hero">
+				<div class="hero-left">
+					<div class="hero-icon-badge" aria-hidden="true">
+						<span class="material-symbols-outlined" style="font-size: 30px;">handyman</span>
+					</div>
+					<div>
+						<span class="card-kicker">Histórico de Serviços</span>
+						<h1 id="titulo-lista-manutencoes" class="card-title-sys">Manutenções Cadastradas</h1>
+						<p class="card-subtitle-sys">Acompanhe revisões pendentes, realizadas e adicione itens de serviço</p>
+					</div>
+				</div>
+
+				<div style="display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center;">
+					<a th:href="@{'/manutencao/cadastro/'}" class="btn-sys btn-sys-primary" style="min-height: 44px; padding: 0.5rem 1.15rem;">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">add</span>
+						<span>Nova Manutenção</span>
+					</a>
+					<a th:href="@{'/'}" class="btn-sys btn-sys-home" style="min-height: 44px; padding: 0.5rem 1.15rem;">
+						<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 19px;">home</span>
+						<span>Home</span>
+					</a>
+				</div>
+			</div>
+
+			<!-- Alerta de Retorno (${msg}) -->
+			<div class="alert-sys-info" role="alert" th:if="${msg!=null}">
+				<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 20px; color: #0d9488;">info</span>
+				<span th:text="${msg}">Mensagem</span>
+			</div>
+
+			<!-- Tabela de Manutenções -->
+			<div class="table-responsive">
 				<table class="table table-striped table-hover" id="fornecedores">
 					<thead>
-                        <th scope="col">ID</th>
-						<th scope="col">Veiculo</th>
-						<th scope="col">KM</th>
-						<th scope="col">Realizado</th>
-						<th scope="col">Data de Realização</th>
-						<th scope="col">Ação</th>
+						<tr>
+							<th scope="col">ID</th>
+							<th scope="col">Veículo</th>
+							<th scope="col">KM</th>
+							<th scope="col">Realizado</th>
+							<th scope="col">Data de Realização</th>
+							<th scope="col" style="text-align: center;">Ação</th>
+						</tr>
 					</thead>
 					<tbody>
-					<tr th:each="m : ${manutencoes}">
-						<td th:text="${m.cdManutencao}"></td>
-						<td th:text="${m.veiculo.fabricante} + ' - ' + ${m.veiculo.modelo}+ ' - ' + ${m.veiculo.cor} + ' - ' + ${m.veiculo.placa}"></td>
-						<td th:text="${m.km}"></td>
-						<td th:text="${m.snRealizado}"></td>
-						<td th:text="${m.dtRealizacao}"></td>
-						<td>
-							<a th:href="@{'/manutencao/cadastro/'}+${m.cdManutencao}" class="btn btn-primary">
-								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">
-									<path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
-									<path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
-								</svg>
-							</a>
-							<a th:href="@{'/manutencao/excluir/'}+${m.cdManutencao}" class="btn btn-primary red">
-								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3-fill" viewBox="0 0 16 16">
-									<path d="M11 1.5v1h3.5a.5.5 0 0 1 0 1h-.538l-.853 10.66A2 2 0 0 1 11.115 16h-6.23a2 2 0 0 1-1.994-1.84L2.038 3.5H1.5a.5.5 0 0 1 0-1H5v-1A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5m-5 0v1h4v-1a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5M4.5 5.029l.5 8.5a.5.5 0 1 0 .998-.06l-.5-8.5a.5.5 0 1 0-.998.06m6.53-.528a.5.5 0 0 0-.528.47l-.5 8.5a.5.5 0 0 0 .998.058l.5-8.5a.5.5 0 0 0-.47-.528M8 4.5a.5.5 0 0 0-.5.5v8.5a.5.5 0 0 0 1 0V5a.5.5 0 0 0-.5-.5"/>
-								</svg>
-							</a>
-							<a th:href="@{'/item/cadastro/'+${m.cdManutencao}+'/'+${m.veiculo.cdVeiculo}}" class="btn btn-primary gray">
-								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-square-fill" viewBox="0 0 16 16">
-									<path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm6.5 4.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3a.5.5 0 0 1 1 0"/>
-								</svg>
-							</a>
-						</td>
-					</tr>
+						<tr th:each="m : ${manutencoes}">
+							<td th:text="${m.cdManutencao}"></td>
+							<td th:text="${m.veiculo?.fabricante} + ' - ' + ${m.veiculo?.modelo} + ' - ' + ${m.veiculo?.cor} + ' - ' + ${m.veiculo?.placa}"></td>
+							<td th:text="${m.km}"></td>
+							<td>
+								<span th:if="${m.snRealizado == 'S' or m.snRealizado == 'SIM'}"
+									  class="status-badge-sys status-sim"
+									  th:text="${m.snRealizado}">S</span>
+								<span th:if="${m.snRealizado == 'N' or m.snRealizado == 'NAO' or m.snRealizado == 'Não'}"
+									  class="status-badge-sys status-nao"
+									  th:text="${m.snRealizado}">N</span>
+								<span th:if="${m.snRealizado != 'S' and m.snRealizado != 'SIM' and m.snRealizado != 'N' and m.snRealizado != 'NAO' and m.snRealizado != 'Não'}"
+									  class="status-badge-sys status-outro"
+									  th:text="${m.snRealizado ?: '-'}">-</span>
+							</td>
+							<td th:text="${m.dtRealizacao ?: '-'}"></td>
+							<td style="text-align: center;">
+								<div class="row-actions-group">
+									<a th:href="@{'/manutencao/cadastro/'}+${m.cdManutencao}"
+									   class="btn-row-icon btn-row-edit"
+									   title="Editar Manutenção">
+										<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">edit_square</span>
+									</a>
+									<a th:href="@{'/manutencao/excluir/'}+${m.cdManutencao}"
+									   class="btn-row-icon btn-row-delete"
+									   title="Excluir Manutenção">
+										<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">delete</span>
+									</a>
+									<a th:href="@{'/item/cadastro/'+${m.cdManutencao}+'/'+${m.veiculo.cdVeiculo}}"
+									   class="btn-row-icon btn-row-add"
+									   title="Adicionar Itens da Manutenção">
+										<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">add_box</span>
+									</a>
+								</div>
+							</td>
+						</tr>
 					</tbody>
 				</table>
-				<a th:href="@{'/'}" class="btn btn-primary gray">
-					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-house-door-fill" viewBox="0 0 16 16">
-						<path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5"/>
-					</svg>Home
-				</a>
-				</div>
 			</div>
-		</div>
-		<!-- FIM DO CARD TABELA -->
-	</div>
+		</section>
+
+	</main>
+
+	<!-- DataTables Bootstrap 5 (jQuery e Bootstrap 5 já carregados no fragmento.html) -->
+	<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+	<script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+	<script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
+
+	<script type="text/javascript">
+		if (typeof feather !== 'undefined') {
+			feather.replace();
+		}
+
+		function limpar() {
+			var form = document.getElementById("formManutencao");
+			if (form) {
+				form.reset();
+			}
+		}
+
+		$(document).ready(function () {
+			if ($('#fornecedores').length) {
+				$('#fornecedores').DataTable({
+					"language": {
+						"lengthMenu": "Mostrando _MENU_ registros por página",
+						"zeroRecords": "Nada encontrado",
+						"info": "Mostrando página _PAGE_ de _PAGES_",
+						"infoEmpty": "Nenhum registro disponível",
+						"infoFiltered": "(filtrado de _MAX_ registros no total)",
+						"search": "Pesquisar:",
+						"paginate": {
+							"next": "Próximo",
+							"previous": "Anterior",
+							"first": "Primeiro",
+							"last": "Último"
+						}
+					},
+					columnDefs: [{
+						targets: [0],
+						orderData: [0, 3]
+					}]
+				});
+			}
+		});
+	</script>
 </body>
-<script
-src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"
-integrity="sha384-U1DAWAznBHeqEIlVSCgzq+c9gqGAJn5c/t99JyeKa9xxaYpSvHU5awsuZVVFIhvj"
-crossorigin="anonymous">
-</script>
-<!-- Script necessário para o funcionamento da NavBar-->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
-<script type="text/javascript">
-function limpar(){
-	document.getElementById("vlpago").reset();
-}
-</script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
-<!-- Necessário para execição dos ícones feather-->
-<script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
-<script>
-feather.replace()
-</script>
-<!--JavaScript at end of body for optimized loading-->
-<script type="text/javascript" src="materialize/js/materialize.min.js"></script>
-<script type="text/javascript">
- $(document).ready(function() {
-   M.updateTextFields();
-});
-</script>
- <!-- Paginação -->
- <script src="//code.jquery.com/jquery-3.2.1.min.js"></script>
- <script src="//cdn.datatables.net/1.10.15/js/jquery.dataTables.min.js"></script>
- <script>
-	 $(document).ready(function(){
-         $('#fornecedores').DataTable({
-               "language": {
-                   "lengthMenu": "Mostrando _MENU_ registros por página",
-                   "zeroRecords": "Nada encontrado",
-                   "info": "Mostrando página _PAGE_ de _PAGES_",
-                   "infoEmpty": "Nenhum registro disponível",
-                   "infoFiltered": "(filtrado de _MAX_ registros no total)"
-
-               },
-               columnDefs: [ {
-                   targets: [ 0 ],
-                   orderData: [ 0, 3]
-               }]
-
-           });
-     });
- </script>
- </body>
 </html>
